@@ -8,6 +8,7 @@ import ScannerStatusIndicator from "./ScannerStatusIndicator";
 import ScannerResultBanner from "./ScannerResultBanner";
 
 const CAMERA_REGION_ID = "redespa-camera-qr-reader";
+
 const FPS = 15;
 const MOBILE_QRBOX_SIZE = 220;
 const DESKTOP_QRBOX_SIZE = 240;
@@ -63,7 +64,9 @@ export default function ScannerManual({
 
     try {
       scanner.clear();
-    } catch { }
+    } catch {
+      // Scanner may already be cleared.
+    }
 
     if (mountedRef.current) {
       setIsCameraActive(false);
@@ -100,10 +103,24 @@ export default function ScannerManual({
           { facingMode: "environment" },
           {
             fps: FPS,
-            qrbox: {
-              width: boxSize,
-              height: boxSize,
+
+            qrbox: (viewfinderWidth, viewfinderHeight) => {
+              const shortestSide = Math.min(
+                viewfinderWidth,
+                viewfinderHeight,
+              );
+
+              const size = Math.min(
+                boxSize,
+                Math.floor(shortestSide * 0.75),
+              );
+
+              return {
+                width: size,
+                height: size,
+              };
             },
+
             aspectRatio: desktopMode ? 16 / 9 : 1,
           },
           (decodedText) => {
@@ -117,14 +134,31 @@ export default function ScannerManual({
             if (scanner.isScanning) {
               await scanner.stop();
             }
+
             scanner.clear();
-          } catch { }
+          } catch {
+            // Ignore cleanup errors after unmount.
+          }
 
           if (scannerRef.current === scanner) {
             scannerRef.current = null;
           }
 
           return;
+        }
+
+        const video = element.querySelector("video");
+
+        if (video) {
+          video.style.setProperty("transform", "scaleX(-1)", "important");
+          video.style.setProperty(
+            "-webkit-transform",
+            "scaleX(-1)",
+            "important",
+          );
+          video.style.setProperty("object-fit", "cover", "important");
+          video.style.setProperty("width", "100%", "important");
+          video.style.setProperty("height", "100%", "important");
         }
 
         setIsCameraActive(true);
@@ -186,9 +220,12 @@ export default function ScannerManual({
 
     return () => {
       mountedRef.current = false;
+
       window.clearTimeout(initialTimer);
       mediaQuery.removeEventListener("change", handleModeChange);
+
       restartRef.current = null;
+
       void stopCamera();
     };
   }, [startCamera, stopCamera]);
@@ -199,8 +236,28 @@ export default function ScannerManual({
 
   return (
     <div className="space-y-3.5">
-      <section className="overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E5EAE6] bg-[#F5F7F5] px-3.5 py-2.5 sm:px-4">
+      <style>
+        {`
+          #${CAMERA_REGION_ID} {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+          }
+
+          #${CAMERA_REGION_ID} video {
+            transform: scaleX(-1) !important;
+            -webkit-transform: scaleX(-1) !important;
+            object-fit: cover !important;
+            width: 100% !important;
+            height: 100% !important;
+          }
+        `}
+      </style>
+
+      <section className="flex flex-col overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white shadow-xs">
+        {/* Header */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[#E5EAE6] bg-[#F5F7F5] px-3.5 py-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EA] text-[#287A50]">
               <svg
@@ -223,6 +280,7 @@ export default function ScannerManual({
               <h2 className="text-xs font-medium text-[#202824]">
                 Scanner Kamera Perangkat
               </h2>
+
               <p className="text-[10px] text-[#78827C]">
                 Memindai langsung melalui lensa kamera smartphone / laptop
               </p>
@@ -267,12 +325,7 @@ export default function ScannerManual({
           </div>
         </div>
 
-        {notification && (
-          <div className="p-3.5 pb-0 sm:p-4 sm:pb-0">
-            <ScannerResultBanner notification={notification} />
-          </div>
-        )}
-
+        {/* Camera Preview */}
         <div className="p-3.5 sm:p-4">
           <div
             className={`relative mx-auto w-full overflow-hidden rounded-xl bg-gray-950 p-2 sm:p-3 ${isDesktop
@@ -280,25 +333,37 @@ export default function ScannerManual({
                 : "aspect-square max-w-[480px]"
               }`}
           >
+            {/* Camera */}
             <div
               id={CAMERA_REGION_ID}
               className="h-full w-full overflow-hidden rounded-lg"
             />
 
+            {/* Notification Overlay */}
+            {notification && (
+              <div className="absolute left-3 right-3 top-3 z-30 sm:left-4 sm:right-4 sm:top-4">
+                <ScannerResultBanner notification={notification} />
+              </div>
+            )}
+
+            {/* Starting Overlay */}
             {isStarting && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-950/90 text-center">
+              <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gray-950/90 text-center">
                 <span className="h-7 w-7 animate-spin rounded-full border-2 border-gray-600 border-t-emerald-400" />
+
                 <p className="mt-2.5 text-xs text-white">
                   Menyiapkan kamera...
                 </p>
+
                 <p className="mt-0.5 text-[9px] text-gray-400">
                   Mohon izinkan akses kamera pada browser.
                 </p>
               </div>
             )}
 
+            {/* Camera Error */}
             {cameraError && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-gray-950/95 p-4 text-center">
+              <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gray-950/95 p-4 text-center">
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400">
                   <svg
                     viewBox="0 0 24 24"
@@ -333,6 +398,7 @@ export default function ScannerManual({
               </div>
             )}
 
+            {/* Processing Indicator */}
             {isProcessing && (
               <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/80 px-3.5 py-1 text-[11px] font-medium text-emerald-400 backdrop-blur-xs">
                 <span className="h-3 w-3 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
@@ -341,12 +407,16 @@ export default function ScannerManual({
             )}
           </div>
 
+          {/* Footer */}
           <div
             className={`mx-auto mt-2.5 flex w-full items-center justify-between gap-2 text-[10px] text-[#78827C] ${isDesktop ? "max-w-[800px]" : "max-w-[480px]"
               }`}
           >
             <span>Arahkan kamera belakang ke QR Code peserta.</span>
-            <span className="shrink-0">Deteksi Otomatis</span>
+
+            <span className="shrink-0">
+              {isCameraActive ? "Deteksi Otomatis" : "Menunggu Kamera"}
+            </span>
           </div>
         </div>
       </section>
