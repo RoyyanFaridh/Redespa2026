@@ -1,7 +1,13 @@
 
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import {
   getMonitoringPresensi,
@@ -27,6 +33,9 @@ import { PageHeader, Button } from "../../common";
 
 type Props = {
   kegiatan: Kegiatan[];
+  embedded?: boolean;
+  initialKegiatanId?: number;
+  refreshToken?: number;
 };
 
 type MonitoringResult =
@@ -115,9 +124,14 @@ function calculateTotals(peserta: MonitoringPeserta[]) {
   return totals;
 }
 
-export default function MonitoringPage({ kegiatan }: Props) {
+export default function MonitoringPage({
+  kegiatan,
+  embedded = false,
+  initialKegiatanId,
+  refreshToken = 0,
+}: Props) {
   const [selectedKegiatanId, setSelectedKegiatanId] = useState<number | null>(
-    null,
+    initialKegiatanId ?? null,
   );
 
   const [data, setData] = useState<MonitoringPresensi | null>(null);
@@ -131,27 +145,25 @@ export default function MonitoringPage({ kegiatan }: Props) {
 
   const [showBeritaAcara, setShowBeritaAcara] = useState(false);
 
-  const [detailPeserta, setDetailPeserta] = useState<MonitoringPeserta | null>(
-    null,
-  );
+  const [detailPeserta, setDetailPeserta] =
+    useState<MonitoringPeserta | null>(null);
 
-  const [editPeserta, setEditPeserta] = useState<MonitoringPeserta | null>(
-    null,
-  );
+  const [editPeserta, setEditPeserta] =
+    useState<MonitoringPeserta | null>(null);
 
   const [editLoading, setEditLoading] = useState(false);
   const [editError, setEditError] = useState("");
 
   const requestIdRef = useRef(0);
 
-  function resetFilters() {
+  const resetFilters = useCallback(() => {
     setSearch("");
     setSelectedKelompok([]);
     setSelectedKelas([]);
     setSelectedStatus([]);
-  }
+  }, []);
 
-  async function loadMonitoring(kegiatanId: number) {
+  const loadMonitoring = useCallback(async (kegiatanId: number) => {
     const requestId = ++requestIdRef.current;
 
     setLoading(true);
@@ -185,7 +197,46 @@ export default function MonitoringPage({ kegiatan }: Props) {
         setLoading(false);
       }
     }
-  }
+  }, []);
+
+  // Memuat kegiatan awal.
+  useEffect(() => {
+    if (initialKegiatanId == null) return;
+
+    setSelectedKegiatanId(initialKegiatanId);
+    setData(null);
+    setError("");
+    setShowBeritaAcara(false);
+
+    resetFilters();
+
+    setDetailPeserta(null);
+    setEditPeserta(null);
+    setEditError("");
+
+    void loadMonitoring(initialKegiatanId);
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [initialKegiatanId, loadMonitoring, resetFilters]);
+
+  // Memuat ulang data setelah presensi berhasil diproses.
+  useEffect(() => {
+    if (refreshToken <= 0) return;
+
+    const targetKegiatanId =
+      initialKegiatanId ?? selectedKegiatanId;
+
+    if (targetKegiatanId === null) return;
+
+    void loadMonitoring(targetKegiatanId);
+  }, [
+    refreshToken,
+    initialKegiatanId,
+    selectedKegiatanId,
+    loadMonitoring,
+  ]);
 
   function handleSelectKegiatan(kegiatanId: number) {
     if (kegiatanId === selectedKegiatanId && data) return;
@@ -222,10 +273,15 @@ export default function MonitoringPage({ kegiatan }: Props) {
     setEditError("");
   }
 
-  async function handleSaveStatus(status: PresensiStatus, keterangan: string) {
+  async function handleSaveStatus(
+    status: PresensiStatus,
+    keterangan: string,
+  ) {
     if (!editPeserta || selectedKegiatanId === null || editLoading) return;
 
-    const pesertaId = editPeserta.peserta_id ?? editPeserta.mudamudi_id ?? 0;
+    const pesertaId =
+      editPeserta.peserta_id ?? editPeserta.mudamudi_id ?? 0;
+
     const kegiatanId = selectedKegiatanId;
 
     setEditLoading(true);
@@ -262,7 +318,11 @@ export default function MonitoringPage({ kegiatan }: Props) {
 
         const peserta = current.peserta.map((item) => {
           const currentId = item.peserta_id ?? item.mudamudi_id;
-          return currentId === updated.pesertaId || currentId === updated.mudamudiId
+
+          return (
+            currentId === updated.pesertaId ||
+            currentId === updated.mudamudiId
+          )
             ? {
               ...item,
               presensi_id: updated.presensiId,
@@ -292,6 +352,7 @@ export default function MonitoringPage({ kegiatan }: Props) {
     }
   }
 
+  // Pilihan kelompok.
   const kelompokOptions = useMemo(() => {
     if (!data) return [];
 
@@ -300,16 +361,16 @@ export default function MonitoringPage({ kegiatan }: Props) {
     );
   }, [data]);
 
+  // Pilihan kelas.
   const kelasOptions = useMemo(() => {
     if (!data) return [];
 
-    // Gabungkan seluruh kelas dari setiap peserta.
-    // Set pada getUniqueSortedValues menghilangkan duplikasi.
     return getUniqueSortedValues(
       data.peserta.flatMap((peserta) => peserta.kelas ?? []),
     );
   }, [data]);
 
+  // Pencarian dan filter peserta.
   const filteredPeserta = useMemo(() => {
     if (!data) return [];
 
@@ -317,16 +378,18 @@ export default function MonitoringPage({ kegiatan }: Props) {
 
     return data.peserta.filter((peserta) => {
       const cocokPencarian =
-        !keyword || peserta.nama.toLocaleLowerCase("id").includes(keyword);
+        !keyword ||
+        peserta.nama.toLocaleLowerCase("id").includes(keyword);
 
       const cocokKelompok =
         selectedKelompok.length === 0 ||
         selectedKelompok.includes(peserta.kelompok);
 
-      // Peserta cocok jika memiliki minimal satu kelas yang dipilih.
       const cocokKelas =
         selectedKelas.length === 0 ||
-        peserta.kelas.some((kelas) => selectedKelas.includes(kelas));
+        (peserta.kelas ?? []).some((kelas) =>
+          selectedKelas.includes(kelas),
+        );
 
       const cocokStatus =
         selectedStatus.length === 0 ||
@@ -339,17 +402,158 @@ export default function MonitoringPage({ kegiatan }: Props) {
         cocokStatus
       );
     });
-  }, [data, search, selectedKelompok, selectedKelas, selectedStatus]);
+  }, [
+    data,
+    search,
+    selectedKelompok,
+    selectedKelas,
+    selectedStatus,
+  ]);
 
   const selectedKegiatan = useMemo(() => {
-    return kegiatan.find((item) => item.id === selectedKegiatanId) ?? null;
+    return (
+      kegiatan.find((item) => item.id === selectedKegiatanId) ?? null
+    );
   }, [kegiatan, selectedKegiatanId]);
 
   const canDownloadBeritaAcara =
-    Boolean(data) && !loading && !error && Boolean(selectedKegiatan);
+    Boolean(data) &&
+    !loading &&
+    !error &&
+    Boolean(selectedKegiatan);
 
+  // MODE EMBEDDED: PANEL MONITORING SCANNER.
+  if (embedded) {
+    return (
+      <div className="w-full min-w-0">
+        {/* Loading awal */}
+        {loading && !data && (
+          <div className="flex min-h-40 flex-col items-center justify-center gap-2">
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#E5EAE6] border-t-[#287A50]" />
+            <p className="text-[11px] text-[#78827C]">
+              Memuat peserta...
+            </p>
+          </div>
+        )}
+
+        {/* Error */}
+        {!loading && error && (
+          <div className="p-3">
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-3">
+              <p className="text-xs font-medium text-red-700">
+                {error}
+              </p>
+
+              {initialKegiatanId != null && (
+                <button
+                  type="button"
+                  onClick={() => void loadMonitoring(initialKegiatanId)}
+                  className="mt-2 rounded-lg bg-red-600 px-3 py-1.5 text-[10px] font-medium text-white transition hover:bg-red-700"
+                >
+                  Coba Lagi
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {data && (
+          <>
+            {/* Indikator pembaruan */}
+            {loading && (
+              <div className="flex items-center gap-2 border-b border-[#E5EAE6] bg-[#F5F7F5] px-3 py-2">
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#E5EAE6] border-t-[#287A50]" />
+                <p className="text-[10px] text-[#78827C]">
+                  Memperbarui data...
+                </p>
+              </div>
+            )}
+
+            {/* Search dan filter */}
+            <div className="border-b border-[#E5EAE6] bg-white p-3">
+              <MonitoringFilters
+                search={search}
+                onSearchChange={setSearch}
+                selectedKelompok={selectedKelompok}
+                onKelompokChange={setSelectedKelompok}
+                kelompokOptions={kelompokOptions}
+                selectedKelas={selectedKelas}
+                onKelasChange={setSelectedKelas}
+                kelasOptions={kelasOptions}
+                selectedStatus={selectedStatus}
+                onStatusChange={setSelectedStatus}
+                statusOptions={STATUS_OPTIONS}
+                onReset={resetFilters}
+              />
+
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <p className="text-[10px] text-[#78827C]">
+                  Menampilkan{" "}
+                  <span className="font-semibold text-[#202824]">
+                    {filteredPeserta.length}
+                  </span>{" "}
+                  dari {data.totalPeserta} peserta
+                </p>
+
+                {(search ||
+                  selectedKelompok.length > 0 ||
+                  selectedKelas.length > 0 ||
+                  selectedStatus.length > 0) && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="shrink-0 text-[10px] font-medium text-[#287A50] transition hover:text-[#1D603D]"
+                    >
+                      Reset filter
+                    </button>
+                  )}
+              </div>
+            </div>
+
+            {/* Tabel peserta ringkas */}
+            {filteredPeserta.length > 0 ? (
+              <MonitoringTable
+                peserta={filteredPeserta}
+                onDetail={() => { }}
+                onEdit={handleOpenEdit}
+                compact
+              />
+            ) : (
+              <div className="px-4 py-10 text-center">
+                <p className="text-sm font-medium text-[#202824]">
+                  Peserta tidak ditemukan
+                </p>
+                <p className="mt-1 text-xs text-[#78827C]">
+                  Tidak ada peserta yang sesuai dengan pencarian atau filter.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-3 rounded-xl border border-[#E5EAE6] px-3 py-2 text-xs font-medium text-[#202824] transition hover:bg-[#F0F4F1]"
+                >
+                  Reset Pencarian dan Filter
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Modal edit */}
+        <MonitoringEditModal
+          peserta={editPeserta}
+          loading={editLoading}
+          error={editError}
+          onClose={handleCloseEdit}
+          onSave={handleSaveStatus}
+        />
+      </div>
+    );
+  }
+
+  // MODE HALAMAN MONITORING UTAMA.
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       <div className="mb-2">
         <PageHeader
           eyebrow="Presensi"
@@ -431,14 +635,14 @@ export default function MonitoringPage({ kegiatan }: Props) {
               </p>
               <p className="mt-0.5 text-[11px] text-red-700">
                 Status Alpa dapat diberikan secara manual oleh admin atau
-                secara otomatis oleh sistem setelah kegiatan berakhir apabila
-                peserta belum melakukan presensi.
+                secara otomatis oleh sistem setelah kegiatan berakhir
+                apabila peserta belum melakukan presensi.
               </p>
             </div>
           )}
 
           <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white shadow-xs">
-            <div className="flex min-w-0 items-start gap-2 border-b border-[#E5EAE6] p-3 sm:items-center sm:gap-3 sm:p-4">
+            <div className="flex min-w-0 flex-col gap-3 border-b border-[#E5EAE6] p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
               <div className="min-w-0 flex-1">
                 <MonitoringFilters
                   search={search}
@@ -479,7 +683,9 @@ export default function MonitoringPage({ kegiatan }: Props) {
                     </svg>
                   }
                 >
-                  <span className="hidden sm:inline">Unduh Berita Acara</span>
+                  <span className="hidden sm:inline">
+                    Unduh Berita Acara
+                  </span>
                 </Button>
               )}
             </div>
@@ -496,8 +702,8 @@ export default function MonitoringPage({ kegiatan }: Props) {
                   Peserta tidak ditemukan
                 </p>
                 <p className="mt-1 text-xs text-[#78827C]">
-                  Tidak ada peserta yang sesuai dengan pencarian atau filter
-                  yang dipilih.
+                  Tidak ada peserta yang sesuai dengan pencarian atau
+                  filter yang dipilih.
                 </p>
                 <button
                   type="button"

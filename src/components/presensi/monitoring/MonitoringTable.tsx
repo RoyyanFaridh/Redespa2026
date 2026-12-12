@@ -12,6 +12,7 @@ type Props = {
   peserta: MonitoringPeserta[];
   onDetail: (peserta: MonitoringPeserta) => void;
   onEdit: (peserta: MonitoringPeserta) => void;
+  compact?: boolean;
 };
 
 const PER_PAGE_OPTIONS = [10, 25, 50, 100];
@@ -180,7 +181,12 @@ function TimeLabel({ waktu }: { waktu: string | null }) {
   );
 }
 
-export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
+export default function MonitoringTable({
+  peserta,
+  onDetail,
+  onEdit,
+  compact = false,
+}: Props) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(25);
 
@@ -210,20 +216,13 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
 
   const paginatedPeserta = peserta.slice(startIndex, endIndex);
 
-  const displayStart = peserta.length === 0 ? 0 : startIndex + 1;
-  const displayEnd = Math.min(endIndex, peserta.length);
-
   function goToPage(page: number) {
     if (page < 1 || page > totalPages) return;
 
     setCurrentPage(page);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
   }
 
+  // EMPTY STATE
   if (peserta.length === 0) {
     return (
       <div className="px-4 py-12 text-center">
@@ -234,21 +233,91 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
             stroke="currentColor"
             strokeWidth="1.8"
             className="h-6 w-6"
+            aria-hidden="true"
           >
             <circle cx="11" cy="11" r="7" />
             <path d="m16 16 4 4" />
           </svg>
         </div>
+
         <p className="text-sm font-semibold text-[#202824]">
           Peserta tidak ditemukan
         </p>
+
         <p className="mt-1 text-xs text-[#78827C]">
-          Coba gunakan kata kunci pencarian atau filter yang berbeda.
+          {compact
+            ? "Belum ada peserta yang terdaftar pada kegiatan ini."
+            : "Coba gunakan kata kunci pencarian atau filter yang berbeda."}
         </p>
       </div>
     );
   }
 
+  // COMPACT MODE: SCANNER
+  if (compact) {
+    return (
+      <div className="flex min-w-0 flex-col">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_36px] items-center gap-2 border-b border-[#E5EAE6] bg-[#F5F7F5] px-3 py-2.5">
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-[#78827C]">
+            Nama Peserta
+          </span>
+
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-[#78827C]">
+            Kelompok
+          </span>
+
+          <span className="text-center text-[9px] font-semibold uppercase tracking-wider text-[#78827C]">
+            Edit
+          </span>
+        </div>
+
+        <div className="divide-y divide-[#E5EAE6]">
+          {peserta.map((item, index) => (
+            <div
+              key={item.peserta_id || item.mudamudi_id || index}
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_36px] items-center gap-2 px-3 py-2.5 transition-colors hover:bg-[#E6F2EA]/30"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <ParticipantAvatar nama={item.nama} />
+
+                <span
+                  className="truncate text-[11px] font-medium text-[#202824]"
+                  title={item.nama}
+                >
+                  {item.nama}
+                </span>
+              </div>
+
+              <span
+                className="truncate text-[10px] text-[#78827C]"
+                title={item.kelompok || "-"}
+              >
+                {item.kelompok || "-"}
+              </span>
+
+              <div className="flex justify-center">
+                <ActionButton
+                  label={`Edit presensi ${item.nama}`}
+                  variant="edit"
+                  onClick={() => onEdit(item)}
+                >
+                  <EditIcon />
+                </ActionButton>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="border-t border-[#E5EAE6] bg-[#F5F7F5]/50 px-3 py-2">
+          <p className="text-[10px] text-[#78827C]">
+            Menampilkan {peserta.length} peserta
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // FULL MODE: MONITORING PAGE
   return (
     <div className="flex min-w-0 flex-col">
       {/* CARD HEADER */}
@@ -274,6 +343,7 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
             <h3 className="text-xs font-semibold tracking-tight text-[#202824]">
               Daftar Peserta Monitoring
             </h3>
+
             <p className="text-[10px] text-[#78827C]">
               Data kehadiran dan presensi peserta kegiatan
             </p>
@@ -299,42 +369,49 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
               >
                 No.
               </th>
+
               <th
                 scope="col"
                 className="whitespace-nowrap px-3.5 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#78827C]"
               >
                 Peserta
               </th>
+
               <th
                 scope="col"
                 className="whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#78827C]"
               >
                 Kelompok
               </th>
+
               <th
                 scope="col"
                 className="whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#78827C]"
               >
                 Kelas
               </th>
+
               <th
                 scope="col"
                 className="whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#78827C]"
               >
                 Status
               </th>
+
               <th
                 scope="col"
                 className="whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#78827C]"
               >
                 Metode
               </th>
+
               <th
                 scope="col"
                 className="whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#78827C]"
               >
                 Waktu
               </th>
+
               <th
                 scope="col"
                 className="whitespace-nowrap px-3 py-3 text-center text-[10px] font-semibold uppercase tracking-wider text-[#78827C]"
@@ -357,10 +434,12 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
                 <td className="px-3.5 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <ParticipantAvatar nama={item.nama} />
+
                     <div className="min-w-0">
                       <p className="max-w-55 truncate text-xs font-semibold text-[#202824]">
                         {item.nama}
                       </p>
+
                       <p className="text-[10px] text-[#78827C]">
                         Peserta kegiatan
                       </p>
@@ -428,15 +507,18 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <ParticipantAvatar nama={item.nama} />
+
                   <div>
                     <span className="text-[9px] font-semibold uppercase tracking-wider text-[#287A50]">
                       Peserta
                     </span>
+
                     <h4 className="text-xs font-bold tracking-tight text-[#202824]">
                       {item.nama}
                     </h4>
                   </div>
                 </div>
+
                 <div className="shrink-0">
                   <MonitoringStatusBadge status={item.status} />
                 </div>
@@ -449,14 +531,17 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
                   <p className="text-[9px] font-semibold uppercase tracking-wider text-[#78827C]">
                     Kelompok
                   </p>
+
                   <p className="mt-0.5 truncate text-xs font-medium text-[#202824]">
                     {item.kelompok || "-"}
                   </p>
                 </div>
+
                 <div>
                   <p className="text-[9px] font-semibold uppercase tracking-wider text-[#78827C]">
                     Kelas
                   </p>
+
                   <p className="mt-0.5 truncate text-xs font-medium text-[#202824]">
                     {Array.isArray(item.kelas)
                       ? item.kelas.length > 0
@@ -498,6 +583,7 @@ export default function MonitoringTable({ peserta, onDetail, onEdit }: Props) {
         ))}
       </div>
 
+      {/* PAGINATION */}
       <div className="border-t border-[#E5EAE6] bg-[#F5F7F5]/50 px-3 py-3">
         <Pagination
           currentPage={currentPage}

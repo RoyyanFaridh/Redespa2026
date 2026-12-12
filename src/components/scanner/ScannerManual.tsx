@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
@@ -10,6 +11,7 @@ const CAMERA_REGION_ID = "redespa-camera-qr-reader";
 const FPS = 15;
 const MOBILE_QRBOX_SIZE = 220;
 const DESKTOP_QRBOX_SIZE = 240;
+const DESKTOP_BREAKPOINT = 768;
 
 type Props = {
   status: ScannerStatus;
@@ -31,30 +33,37 @@ export default function ScannerManual({
   const [isStarting, setIsStarting] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
-  const mountedRef = useRef(true);
+  const mountedRef = useRef(false);
   const isStartingRef = useRef(false);
+  const modeRef = useRef(false);
+  const onScanRef = useRef(onScan);
+  const restartRef = useRef<(() => Promise<void>) | null>(null);
+
+  useEffect(() => {
+    onScanRef.current = onScan;
+  }, [onScan]);
 
   const stopCamera = useCallback(async () => {
     const scanner = scannerRef.current;
+
     if (!scanner) return;
+
+    scannerRef.current = null;
 
     try {
       if (scanner.isScanning) {
         await scanner.stop();
       }
-    } catch (e) {
-      console.warn("[ScannerManual] Error stopping camera:", e);
+    } catch (error) {
+      console.warn("[ScannerManual] Error stopping camera:", error);
     }
 
     try {
       scanner.clear();
     } catch { }
-
-    if (scannerRef.current === scanner) {
-      scannerRef.current = null;
-    }
 
     if (mountedRef.current) {
       setIsCameraActive(false);
@@ -62,29 +71,27 @@ export default function ScannerManual({
   }, []);
 
   const startCamera = useCallback(
-    async (force = false) => {
-      if (!mountedRef.current) return;
-      if (isStartingRef.current && !force) return;
-      if (isCameraActive && !force) return;
+    async (desktopMode: boolean) => {
+      if (!mountedRef.current || isStartingRef.current) return;
 
       isStartingRef.current = true;
       setIsStarting(true);
       setCameraError(null);
 
       try {
-        if (scannerRef.current) {
-          await stopCamera();
-        }
+        await stopCamera();
+
+        if (!mountedRef.current) return;
 
         const element = document.getElementById(CAMERA_REGION_ID);
+
         if (!element) {
           throw new Error("Elemen kamera tidak ditemukan di DOM.");
         }
 
-        const isDesktop = window.innerWidth >= 768;
-        const boxSize = isDesktop
+        const boxSize = desktopMode
           ? DESKTOP_QRBOX_SIZE
-          : Math.min(MOBILE_QRBOX_SIZE, Math.max(160, window.innerWidth - 64));
+          : MOBILE_QRBOX_SIZE;
 
         const scanner = new Html5Qrcode(CAMERA_REGION_ID);
         scannerRef.current = scanner;
@@ -97,55 +104,104 @@ export default function ScannerManual({
               width: boxSize,
               height: boxSize,
             },
-            aspectRatio: isDesktop ? 16 / 9 : 1,
+            aspectRatio: desktopMode ? 16 / 9 : 1,
           },
           (decodedText) => {
-            void onScan(decodedText);
+            void onScanRef.current(decodedText);
           },
           () => { },
         );
 
-        if (mountedRef.current) {
-          setIsCameraActive(true);
+        if (!mountedRef.current) {
+          try {
+            if (scanner.isScanning) {
+              await scanner.stop();
+            }
+            scanner.clear();
+          } catch { }
+
+          if (scannerRef.current === scanner) {
+            scannerRef.current = null;
+          }
+
+          return;
         }
-      } catch (err) {
-        console.error("[ScannerManual] Failed to start camera:", err);
+
+        setIsCameraActive(true);
+      } catch (error) {
+        console.error("[ScannerManual] Failed to start camera:", error);
+
         if (mountedRef.current) {
           setCameraError(
-            err instanceof Error && err.message
-              ? err.message
+            error instanceof Error && error.message
+              ? error.message
               : "Kamera tidak dapat diakses. Pastikan izin kamera telah diberikan pada browser.",
           );
         }
       } finally {
         isStartingRef.current = false;
+
         if (mountedRef.current) {
           setIsStarting(false);
         }
       }
     },
-    [isCameraActive, onScan, stopCamera],
+    [stopCamera],
   );
 
   useEffect(() => {
     mountedRef.current = true;
-    const timer = setTimeout(() => {
-      void startCamera();
+
+    const mediaQuery = window.matchMedia(
+      `(min-width: ${DESKTOP_BREAKPOINT}px)`,
+    );
+
+    const handleModeChange = () => {
+      const nextMode = mediaQuery.matches;
+
+      if (modeRef.current === nextMode && restartRef.current) return;
+
+      modeRef.current = nextMode;
+      setIsDesktop(nextMode);
+
+      if (restartRef.current) {
+        void restartRef.current();
+      }
+    };
+
+    restartRef.current = async () => {
+      if (!mountedRef.current) return;
+
+      await startCamera(modeRef.current);
+    };
+
+    modeRef.current = mediaQuery.matches;
+    setIsDesktop(mediaQuery.matches);
+
+    const initialTimer = window.setTimeout(() => {
+      void startCamera(mediaQuery.matches);
     }, 200);
+
+    mediaQuery.addEventListener("change", handleModeChange);
 
     return () => {
       mountedRef.current = false;
-      clearTimeout(timer);
+      window.clearTimeout(initialTimer);
+      mediaQuery.removeEventListener("change", handleModeChange);
+      restartRef.current = null;
       void stopCamera();
     };
   }, [startCamera, stopCamera]);
 
+  const retryCamera = () => {
+    void startCamera(isDesktop);
+  };
+
   return (
     <div className="space-y-3.5">
       <section className="overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white shadow-xs">
-        {/* Header Mode */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E5EAE6] bg-[#F5F7F5] px-3.5 py-2.5 sm:px-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EA] text-[#287A50]">
               <svg
                 viewBox="0 0 24 24"
@@ -162,7 +218,8 @@ export default function ScannerManual({
                 <circle cx="12" cy="13" r="4" />
               </svg>
             </div>
-            <div>
+
+            <div className="min-w-0">
               <h2 className="text-xs font-medium text-[#202824]">
                 Scanner Kamera Perangkat
               </h2>
@@ -172,15 +229,14 @@ export default function ScannerManual({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onToggleSound}
-              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-medium transition ${
-                soundEnabled
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-medium transition ${soundEnabled
                   ? "border-[#65B98A]/40 bg-[#E6F2EA] text-[#287A50]"
                   : "border-[#E5EAE6] bg-white text-[#78827C] hover:bg-[#F5F7F5]"
-              }`}
+                }`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -203,6 +259,7 @@ export default function ScannerManual({
                   />
                 )}
               </svg>
+
               <span>{soundEnabled ? "Suara Aktif" : "Suara"}</span>
             </button>
 
@@ -210,24 +267,26 @@ export default function ScannerManual({
           </div>
         </div>
 
-        {/* Notifikasi Hasil Presensi Operasional */}
         {notification && (
-          <div className="p-3.5 sm:p-4 pb-0">
+          <div className="p-3.5 pb-0 sm:p-4 sm:pb-0">
             <ScannerResultBanner notification={notification} />
           </div>
         )}
 
-        {/* Viewfinder Kamera */}
         <div className="p-3.5 sm:p-4">
-          <div className="relative min-h-64 overflow-hidden rounded-xl bg-gray-950 p-2 sm:p-3">
+          <div
+            className={`relative mx-auto w-full overflow-hidden rounded-xl bg-gray-950 p-2 sm:p-3 ${isDesktop
+                ? "aspect-video max-w-[800px]"
+                : "aspect-square max-w-[480px]"
+              }`}
+          >
             <div
               id={CAMERA_REGION_ID}
-              className="mx-auto min-h-60 w-full max-w-lg overflow-hidden rounded-lg"
+              className="h-full w-full overflow-hidden rounded-lg"
             />
 
-            {/* Overlay Loading */}
             {isStarting && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-950/90 text-center">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-950/90 text-center">
                 <span className="h-7 w-7 animate-spin rounded-full border-2 border-gray-600 border-t-emerald-400" />
                 <p className="mt-2.5 text-xs text-white">
                   Menyiapkan kamera...
@@ -238,10 +297,9 @@ export default function ScannerManual({
               </div>
             )}
 
-            {/* Overlay Error Kamera */}
             {cameraError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-950/95 p-4 text-center">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400 mb-2">
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-gray-950/95 p-4 text-center">
+                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -256,34 +314,39 @@ export default function ScannerManual({
                     />
                   </svg>
                 </div>
+
                 <h3 className="text-xs font-medium text-white">
                   Kamera Tidak Dapat Digunakan
                 </h3>
-                <p className="mt-1 max-w-sm text-[10px] text-gray-400 leading-snug">
+
+                <p className="mt-1 max-w-sm text-[10px] leading-snug text-gray-400">
                   {cameraError}
                 </p>
+
                 <button
                   type="button"
-                  onClick={() => void startCamera(true)}
-                  className="mt-3 rounded-lg bg-[#287A50] px-3.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#206440] transition"
+                  onClick={retryCamera}
+                  className="mt-3 rounded-lg bg-[#287A50] px-3.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#206440]"
                 >
                   Coba Akses Lagi
                 </button>
               </div>
             )}
 
-            {/* Status saat memproses */}
             {isProcessing && (
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/80 px-3.5 py-1 backdrop-blur-xs flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
+              <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/80 px-3.5 py-1 text-[11px] font-medium text-emerald-400 backdrop-blur-xs">
                 <span className="h-3 w-3 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
                 <span>Memproses QR...</span>
               </div>
             )}
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between text-[10px] text-[#78827C]">
+          <div
+            className={`mx-auto mt-2.5 flex w-full items-center justify-between gap-2 text-[10px] text-[#78827C] ${isDesktop ? "max-w-[800px]" : "max-w-[480px]"
+              }`}
+          >
             <span>Arahkan kamera belakang ke QR Code peserta.</span>
-            <span>Deteksi Otomatis</span>
+            <span className="shrink-0">Deteksi Otomatis</span>
           </div>
         </div>
       </section>

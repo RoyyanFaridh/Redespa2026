@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -25,13 +26,11 @@ const QR_PREFIXES = [
 
 export function useScannerEngine(kegiatanId: number) {
   const [status, setStatus] = useState<ScannerStatus>("ready");
-  const [notification, setNotification] = useState<ScannerNotification | null>(
-    null,
-  );
+  const [notification, setNotification] =
+    useState<ScannerNotification | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
-  // Diagnostics & Debugging
   const [debugLogs, setDebugLogs] = useState<DebugEntry[]>([]);
   const [debugPayload, setDebugPayload] = useState("");
   const [debugStage, setDebugStage] = useState("Scanner siap");
@@ -76,8 +75,9 @@ export function useScannerEngine(kegiatanId: number) {
     try {
       const AudioCtx =
         window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
-          .webkitAudioContext;
+        (window as unknown as {
+          webkitAudioContext: typeof AudioContext;
+        }).webkitAudioContext;
 
       if (!audioContextRef.current) {
         audioContextRef.current = new AudioCtx();
@@ -105,11 +105,13 @@ export function useScannerEngine(kegiatanId: number) {
 
   const playTone = useCallback((success: boolean) => {
     if (!soundEnabledRef.current) return;
+
     const ctx = audioContextRef.current;
     if (!ctx || ctx.state !== "running") return;
 
     try {
       const now = ctx.currentTime;
+
       const play = (
         freq: number,
         startAt: number,
@@ -159,7 +161,9 @@ export function useScannerEngine(kegiatanId: number) {
       setNotification(notif);
 
       notificationTimerRef.current = setTimeout(() => {
-        setNotification((current) => (current?.id === notif.id ? null : current));
+        setNotification((current) =>
+          current?.id === notif.id ? null : current,
+        );
         setStatus("ready");
       }, NOTIFICATION_DURATION_MS);
     },
@@ -167,19 +171,24 @@ export function useScannerEngine(kegiatanId: number) {
   );
 
   const processQR = useCallback(
-    async (decodedText: string, source: "Cashow" | "Kamera") => {
+    async (
+      decodedText: string,
+      source: "Cashow" | "Kamera",
+    ): Promise<boolean> => {
       const qrText = decodedText.trim();
-      if (!qrText) return;
+
+      if (!qrText) return false;
 
       if (processingRef.current) {
         addDebugLog(
           "WARNING",
           `Scan dari ${source} diabaikan karena sedang memproses QR sebelumnya.`,
         );
-        return;
+        return false;
       }
 
       const now = Date.now();
+
       if (
         lastScannedQRRef.current === qrText &&
         now - lastScannedAtRef.current < SCAN_COOLDOWN_MS
@@ -190,11 +199,12 @@ export function useScannerEngine(kegiatanId: number) {
             (now - lastScannedAtRef.current) / 1000,
           )}s). Diabaikan.`,
         );
-        return;
+        return false;
       }
 
       setDebugPayload(qrText);
       setDebugStage(`Menerima QR dari ${source}`);
+
       addDebugLog(
         "INFO",
         `Memvalidasi format QR dari ${source} (${qrText.length} karakter).`,
@@ -208,6 +218,7 @@ export function useScannerEngine(kegiatanId: number) {
         addDebugLog("ERROR", `Prefix QR tidak dikenali: ${qrText}`);
         playTone(false);
         setStatus("error");
+
         showNotification({
           id: Date.now() + Math.random(),
           type: "invalid_qr",
@@ -217,24 +228,33 @@ export function useScannerEngine(kegiatanId: number) {
           tone: "rose",
           technicalDetail: `Prefix tidak cocok. Menerima: ${qrText.slice(0, 30)}...`,
         });
-        return;
+
+        return false;
       }
 
-      // Mulai proses server
       processingRef.current = true;
       setIsProcessing(true);
       setStatus("processing");
+
       lastScannedQRRef.current = qrText;
       lastScannedAtRef.current = now;
+
       setDebugStage("Mengirim ke database Supabase");
 
       try {
-        const result: ScanQRResult = await scanMudamudiQR(qrText, kegiatanId);
+        const result: ScanQRResult = await scanMudamudiQR(
+          qrText,
+          kegiatanId,
+        );
+
         const notif = mapResultToNotification(result);
 
         if (result.success) {
           setStatus("success");
-          setDebugStage(`Presensi berhasil: ${result.status.toUpperCase()}`);
+          setDebugStage(
+            `Presensi berhasil: ${result.status.toUpperCase()}`,
+          );
+
           addDebugLog(
             "SUCCESS",
             `Presensi berhasil disimpan: ${result.peserta.nama} (${result.status})`,
@@ -242,18 +262,33 @@ export function useScannerEngine(kegiatanId: number) {
         } else {
           setStatus("error");
           setDebugStage(`Presensi ditolak: ${result.type}`);
-          addDebugLog("WARNING", `Presensi ditolak (${result.type}): ${result.message}`);
+
+          addDebugLog(
+            "WARNING",
+            `Presensi ditolak (${result.type}): ${result.message}`,
+          );
         }
 
         playTone(result.success);
         showNotification(notif);
+
+        return result.success;
       } catch (err) {
         console.error("[ScannerEngine] Error processing QR:", err);
-        const errMsg = err instanceof Error ? err.message : String(err);
+
+        const errMsg =
+          err instanceof Error ? err.message : String(err);
+
         setStatus("error");
         setDebugStage("Exception koneksi database");
-        addDebugLog("ERROR", `Exception saat memproses: ${errMsg}`);
+
+        addDebugLog(
+          "ERROR",
+          `Exception saat memproses: ${errMsg}`,
+        );
+
         playTone(false);
+
         showNotification({
           id: Date.now() + Math.random(),
           type: "error",
@@ -263,12 +298,19 @@ export function useScannerEngine(kegiatanId: number) {
           tone: "rose",
           technicalDetail: errMsg,
         });
+
+        return false;
       } finally {
         processingRef.current = false;
         setIsProcessing(false);
       }
     },
-    [kegiatanId, addDebugLog, playTone, showNotification],
+    [
+      kegiatanId,
+      addDebugLog,
+      playTone,
+      showNotification,
+    ],
   );
 
   useEffect(() => {
@@ -276,7 +318,11 @@ export function useScannerEngine(kegiatanId: number) {
       if (notificationTimerRef.current) {
         clearTimeout(notificationTimerRef.current);
       }
-      if (audioContextRef.current && audioContextRef.current.state !== "closed") {
+
+      if (
+        audioContextRef.current &&
+        audioContextRef.current.state !== "closed"
+      ) {
         try {
           void audioContextRef.current.close();
         } catch { }
