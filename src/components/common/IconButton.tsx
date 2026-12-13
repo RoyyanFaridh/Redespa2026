@@ -1,6 +1,15 @@
-import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import React, {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from "react";
 
-export type IconButtonVariant = "neutral" | "danger" | "primary" | "ghost";
+export type IconButtonVariant =
+  | "neutral"
+  | "danger"
+  | "primary"
+  | "ghost";
+
 export type IconButtonSize = "sm" | "md" | "lg";
 
 export interface IconButtonProps
@@ -41,11 +50,13 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       disabled,
       className = "",
       children,
+      type = "button",
       ...props
     },
     ref,
   ) => {
     const isDisabled = disabled || isLoading;
+
     const borderStyle = bordered
       ? "border border-[#E5EAE6] bg-white shadow-xs"
       : "border border-transparent";
@@ -53,13 +64,16 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     return (
       <button
         ref={ref}
-        type="button"
+        type={type}
         disabled={isDisabled}
         aria-label={label}
+        aria-busy={isLoading || undefined}
         title={label}
         className={[
-          "inline-flex shrink-0 items-center justify-center transition-colors duration-150 select-none",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#287A50] focus-visible:ring-offset-1",
+          "inline-flex shrink-0 select-none items-center justify-center",
+          "transition-colors duration-150",
+          "focus-visible:outline-none focus-visible:ring-2",
+          "focus-visible:ring-[#287A50] focus-visible:ring-offset-1",
           "disabled:cursor-not-allowed disabled:opacity-50",
           SIZE_STYLES[size],
           borderStyle,
@@ -86,6 +100,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
               stroke="currentColor"
               strokeWidth="4"
             />
+
             <path
               className="opacity-75"
               fill="currentColor"
@@ -93,7 +108,13 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
             />
           </svg>
         ) : (
-          <span className="flex h-4 w-4 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
+          <span
+            className={[
+              "flex h-4 w-4 items-center justify-center",
+              "[&>svg]:h-full [&>svg]:w-full",
+            ].join(" ")}
+            aria-hidden="true"
+          >
             {children}
           </span>
         )}
@@ -103,5 +124,5 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 );
 
 IconButton.displayName = "IconButton";
-export default IconButton;
 
+export default IconButton;

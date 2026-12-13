@@ -1,5 +1,9 @@
+
+"use client";
+
 import React, {
   forwardRef,
+  useId,
   type InputHTMLAttributes,
 } from "react";
 
@@ -18,9 +22,13 @@ const SIZE_CLASSES = {
   lg: "h-10 px-3.5 text-sm",
 };
 
-export const FormDatePicker = forwardRef<HTMLInputElement, FormDatePickerProps>(
+export const FormDatePicker = forwardRef<
+  HTMLInputElement,
+  FormDatePickerProps
+>(
   (
     {
+      id,
       label,
       helperText,
       error,
@@ -28,10 +36,24 @@ export const FormDatePicker = forwardRef<HTMLInputElement, FormDatePickerProps>(
       wrapperClassName = "",
       className = "",
       disabled,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
       ...rest
     },
     ref,
   ) => {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const messageId = `${inputId}-message`;
+
+    const description = error || helperText;
+    const describedBy = [
+      ariaDescribedBy,
+      description ? messageId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
     const baseClasses = [
       "w-full rounded-xl border bg-white transition-colors duration-150",
       "focus:outline-none focus:ring-2 focus:ring-[#65B98A]/30 focus:border-[#287A50]",
@@ -48,26 +70,39 @@ export const FormDatePicker = forwardRef<HTMLInputElement, FormDatePickerProps>(
     return (
       <div className={wrapperClassName}>
         {label && (
-          <label className="mb-1 block text-[11px] font-medium text-[#202824]">
+          <label
+            htmlFor={inputId}
+            className="mb-1 block text-[11px] font-medium text-[#202824]"
+          >
             {label}
           </label>
         )}
+
         <input
           ref={ref}
+          id={inputId}
           type="date"
           disabled={disabled}
+          aria-invalid={error ? true : ariaInvalid}
+          aria-describedby={describedBy}
           className={baseClasses}
           {...rest}
         />
-        {error ? (
-          <p className="mt-1 text-[9px] text-red-600">{error}</p>
-        ) : helperText ? (
-          <p className="mt-1 text-[9px] text-[#78827C]">{helperText}</p>
-        ) : null}
+
+        {description && (
+          <p
+            id={messageId}
+            className={`mt-1 text-[9px] ${error ? "text-red-600" : "text-[#78827C]"
+              }`}
+          >
+            {description}
+          </p>
+        )}
       </div>
     );
   },
 );
 
 FormDatePicker.displayName = "FormDatePicker";
+
 export default FormDatePicker;

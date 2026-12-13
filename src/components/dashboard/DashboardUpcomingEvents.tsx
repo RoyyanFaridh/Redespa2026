@@ -1,8 +1,9 @@
+
 import React from "react";
 import Link from "next/link";
 import type { Kegiatan } from "../../backend/kegiatan/types";
 import { formatRentangTanggal } from "../../backend/kegiatan/format";
-import { Badge } from "../common/Badge";
+import { Badge, Button } from "../common";
 
 type Props = {
   kegiatan: Kegiatan[];
@@ -28,6 +29,7 @@ export function DashboardUpcomingEvents({
           ) : (
             <span className="h-2 w-2 rounded-full bg-gray-300" />
           )}
+
           <div>
             <p className="text-[10px] font-medium text-[#78827C]">
               Agenda Presensi
@@ -44,6 +46,7 @@ export function DashboardUpcomingEvents({
               {presensiHariIni} Check-in Hari Ini
             </Badge>
           )}
+
           <Link
             href="/admin/kegiatan"
             className="text-[10px] font-medium text-[#287A50] hover:underline"
@@ -65,11 +68,14 @@ export function DashboardUpcomingEvents({
                 Semua kegiatan telah selesai atau belum dibuat.
               </p>
             </div>
-            <Link
-              href="/admin/kegiatan"
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#287A50] px-2.5 py-1 text-[10px] font-medium text-white transition hover:bg-[#206440]"
-            >
-              + Buat Kegiatan
+
+            <Link href="/admin/kegiatan" className="shrink-0">
+              <Button
+                size="sm"
+                className="h-auto rounded-lg px-2.5 py-1 text-[10px] font-medium"
+              >
+                + Buat Kegiatan
+              </Button>
             </Link>
           </div>
         ) : (
@@ -82,14 +88,19 @@ export function DashboardUpcomingEvents({
                 <p className="truncate text-xs font-medium text-[#202824]">
                   {item.nama}
                 </p>
+
                 <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-normal text-[#78827C]">
                   <span>
-                    {formatRentangTanggal(item.tanggal_mulai, item.tanggal_selesai)}
+                    {formatRentangTanggal(
+                      item.tanggal_mulai,
+                      item.tanggal_selesai
+                    )}
                   </span>
                   <span>·</span>
                   <span>
                     {item.jam_mulai.slice(0, 5)}–{item.jam_selesai.slice(0, 5)} WIB
                   </span>
+
                   {item.lokasi && (
                     <>
                       <span>·</span>

@@ -1,6 +1,7 @@
-import React from "react";
+
 import Link from "next/link";
 import type { PresensiTerbaruItem } from "../../backend/admin/dashboard-actions";
+import { Card, CardHeader, CardBody } from "../common";
 
 type Props = {
   presensi: PresensiTerbaruItem[];
@@ -8,8 +9,10 @@ type Props = {
 
 function formatWaktu(waktuStr: string | null): string {
   if (!waktuStr) return "-";
+
   try {
     const date = new Date(waktuStr);
+
     return new Intl.DateTimeFormat("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
@@ -24,8 +27,8 @@ function formatWaktu(waktuStr: string | null): string {
 
 export function DashboardRecentActivity({ presensi }: Props) {
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-[#E5EAE6] px-5 py-3.5">
+    <Card className="flex flex-col shadow-2xs">
+      <CardHeader className="flex items-center justify-between border-b border-[#E5EAE6] px-4 py-3">
         <div className="min-w-0">
           <h2 className="text-[12px] font-bold tracking-tight text-[#202824]">
             Aktivitas Presensi Terbaru
@@ -34,36 +37,41 @@ export function DashboardRecentActivity({ presensi }: Props) {
             Catatan check-in kehadiran terkini oleh Jamaah
           </p>
         </div>
+
         <Link
           href="/admin/presensi/monitoring"
-          className="text-[10px] font-semibold text-[#287A50] hover:underline"
+          className="shrink-0 text-[10px] font-semibold text-[#287A50] hover:underline"
         >
           Monitoring →
         </Link>
-      </div>
+      </CardHeader>
 
-      <div className="flex-1 divide-y divide-[#E5EAE6] overflow-y-auto">
+      <CardBody className="max-h-[220px] overflow-y-auto divide-y divide-[#E5EAE6] p-0">
         {presensi.length === 0 ? (
-          <div className="flex h-full min-h-28 items-center justify-center p-6 text-center">
+          <div className="flex min-h-[100px] items-center justify-center px-4 text-center">
             <div>
               <p className="text-xs font-medium text-[#202824]">
                 Belum ada aktivitas presensi
               </p>
               <p className="mt-1 text-[10px] text-[#78827C]">
-                Data kehadiran akan muncul di sini secara real-time saat Jamaah melakukan scan.
+                Data kehadiran akan muncul di sini saat Jamaah melakukan scan.
               </p>
             </div>
           </div>
         ) : (
-          presensi.map((item) => (
+          presensi.slice(0, 5).map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3 px-5 py-2.5 transition hover:bg-[#F5F7F5]"
+              className="flex items-center justify-between gap-2 px-3 py-2 transition hover:bg-[#F5F7F5]"
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E6F2EA] text-[10px] font-bold text-[#287A50]">
+                <div
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E6F2EA] text-[10px] font-bold text-[#287A50]"
+                  aria-hidden="true"
+                >
                   ✓
                 </div>
+
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-[#202824]">
                     {item.namaPeserta}
@@ -81,9 +89,9 @@ export function DashboardRecentActivity({ presensi }: Props) {
             </div>
           ))
         )}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }
-export default DashboardRecentActivity;
 
+export default DashboardRecentActivity;

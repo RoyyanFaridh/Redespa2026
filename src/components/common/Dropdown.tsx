@@ -1,5 +1,13 @@
+
 "use client";
-import React, { useState, useRef, useEffect, type ReactNode } from "react";
+
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from "react";
 
 export interface DropdownItem {
   label: string;
@@ -17,69 +25,170 @@ export interface DropdownProps {
   className?: string;
 }
 
-export function Dropdown({ trigger, items, align = "right", className = "" }: DropdownProps) {
+export function Dropdown({
+  trigger,
+  items,
+  align = "right",
+  className = "",
+}: DropdownProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function close(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    if (!open) return;
+
+    function handleOutsideClick(event: MouseEvent) {
+      if (
+        ref.current &&
+        !ref.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
     }
-    function closeKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+
+    function handleEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
-    if (open) {
-      document.addEventListener("mousedown", close);
-      document.addEventListener("keydown", closeKey);
-    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    const firstItem =
+      menuRef.current?.querySelector<HTMLElement>(
+        '[role="menuitem"]:not([aria-disabled="true"]):not(:disabled)',
+      );
+
+    firstItem?.focus();
+
     return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", closeKey);
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
     };
   }, [open]);
 
+  function handleTriggerKeyDown(
+    event: ReactKeyboardEvent<HTMLDivElement>,
+  ) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setOpen((current) => !current);
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+    }
+  }
+
+  function handleItemClick(item: DropdownItem) {
+    if (item.disabled || item.divider) return;
+
+    item.onClick?.();
+    setOpen(false);
+  }
+
   return (
-    <div ref={ref} className={`relative inline-block ${className}`}>
-      <div onClick={() => setOpen((v) => !v)} className="cursor-pointer">{trigger}</div>
+    <div
+      ref={ref}
+      className={["relative inline-block", className]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div
+        ref={triggerRef}
+        role="button"
+        tabIndex={0}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        onKeyDown={handleTriggerKeyDown}
+        className="cursor-pointer"
+      >
+        {trigger}
+      </div>
+
       {open && (
         <div
-          className={[
-            "absolute z-50 mt-1 min-w-[180px] rounded-xl border border-[#E5EAE6] bg-white py-1 shadow-lg",
-            "transition-all duration-150 motion-reduce:transition-none",
-            align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+          ref={menuRef}
           role="menu"
+          className={[
+            "absolute z-50 mt-1 min-w-[180px]",
+            "rounded-xl border border-[#E5EAE6]",
+            "bg-white py-1 shadow-lg",
+            "transition-all duration-150 motion-reduce:transition-none",
+            align === "right"
+              ? "right-0 origin-top-right"
+              : "left-0 origin-top-left",
+          ].join(" ")}
         >
-          {items.map((item, idx) => {
+          {items.map((item, index) => {
             if (item.divider) {
-              return <div key={idx} className="my-1 border-t border-[#E5EAE6]" />;
+              return (
+                <div
+                  key={`divider-${index}`}
+                  role="separator"
+                  className="my-1 border-t border-[#E5EAE6]"
+                />
+              );
             }
-            return (
-              <button
-                key={idx}
-                role="menuitem"
-                disabled={item.disabled}
-                onClick={() => {
-                  item.onClick?.();
-                  setOpen(false);
-                }}
-                className={[
-                  "flex w-full items-center gap-2 px-3.5 py-2 text-left text-[11px] transition-colors duration-100",
-                  item.disabled
-                    ? "cursor-not-allowed opacity-40"
-                    : "text-[#202824] hover:bg-[#F5F7F5] active:bg-[#E5EAE6]",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
+
+            const itemClassName = [
+              "flex w-full items-center gap-2",
+              "px-3.5 py-2 text-left text-[11px]",
+              "transition-colors duration-100",
+              "focus-visible:outline-none focus-visible:bg-[#F5F7F5]",
+              item.disabled
+                ? "cursor-not-allowed opacity-40"
+                : "text-[#202824] hover:bg-[#F5F7F5] active:bg-[#E5EAE6]",
+            ].join(" ");
+
+            const content = (
+              <>
                 {item.icon && (
-                  <span className="flex h-3.5 w-3.5 items-center justify-center text-[#78827C]">
+                  <span
+                    className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[#78827C]"
+                    aria-hidden="true"
+                  >
                     {item.icon}
                   </span>
                 )}
-                {item.label}
+
+                <span className="min-w-0">{item.label}</span>
+              </>
+            );
+
+            if (item.href && !item.disabled) {
+              return (
+                <a
+                  key={`${item.label}-${index}`}
+                  href={item.href}
+                  role="menuitem"
+                  className={itemClassName}
+                  onClick={() => {
+                    item.onClick?.();
+                    setOpen(false);
+                  }}
+                >
+                  {content}
+                </a>
+              );
+            }
+
+            return (
+              <button
+                key={`${item.label}-${index}`}
+                type="button"
+                role="menuitem"
+                disabled={item.disabled}
+                onClick={() => handleItemClick(item)}
+                className={itemClassName}
+              >
+                {content}
               </button>
             );
           })}

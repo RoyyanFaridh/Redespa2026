@@ -1,5 +1,12 @@
 "use client";
-import React, { useState, type ReactNode } from "react";
+
+import React, {
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 export interface TabItem {
   key: string;
@@ -15,57 +22,154 @@ export interface TabsProps {
   className?: string;
 }
 
-export function Tabs({ items, selectedKey, onChange, className = "" }: TabsProps) {
+export function Tabs({
+  items,
+  selectedKey,
+  onChange,
+  className = "",
+}: TabsProps) {
+  const generatedId = useId();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const [internal, setInternal] = useState(items[0]?.key ?? "");
+
   const isControlled = selectedKey !== undefined;
-  const active = isControlled ? selectedKey! : internal;
+  const requestedActive = isControlled ? selectedKey : internal;
+
+  const active =
+    items.find((item) => item.key === requestedActive)?.key ??
+    items[0]?.key ??
+    "";
+
+  const activeIndex = items.findIndex((item) => item.key === active);
+  const activePanel = items.find((item) => item.key === active)?.panel;
+
+  function getTabId(key: string) {
+    return `tab-${generatedId}-${key}`;
+  }
+
+  function getPanelId(key: string) {
+    return `tabpanel-${generatedId}-${key}`;
+  }
 
   function select(key: string) {
-    if (!isControlled) setInternal(key);
+    if (!isControlled) {
+      setInternal(key);
+    }
+
     onChange?.(key);
   }
 
-  const activePanel = items.find((i) => i.key === active)?.panel ?? items[0]?.panel;
+  function handleKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    let nextIndex = index;
+
+    switch (event.key) {
+      case "ArrowRight":
+        nextIndex = (index + 1) % items.length;
+        break;
+
+      case "ArrowLeft":
+        nextIndex = (index - 1 + items.length) % items.length;
+        break;
+
+      case "Home":
+        nextIndex = 0;
+        break;
+
+      case "End":
+        nextIndex = items.length - 1;
+        break;
+
+      default:
+        return;
+    }
+
+    event.preventDefault();
+
+    const nextTab = items[nextIndex];
+
+    if (!nextTab) return;
+
+    select(nextTab.key);
+    tabRefs.current[nextIndex]?.focus();
+  }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col">
       <div
         role="tablist"
-        className={`flex overflow-x-auto border-b border-[#E5EAE6] ${className}`}
+        aria-label="Navigasi konten"
+        className={[
+          "flex min-w-0 overflow-x-auto",
+          "border-b border-[#E5EAE6]",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
-        {items.map((tab) => (
-          <button
-            key={tab.key}
-            role="tab"
-            aria-selected={tab.key === active}
-            onClick={() => select(tab.key)}
-            className={[
-              "flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-2.5 text-[11px] font-medium transition-colors duration-150 focus:outline-none",
-              tab.key === active
-                ? "border-[#287A50] text-[#287A50]"
-                : "border-transparent text-[#78827C] hover:text-[#202824]",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            {tab.label}
-            {tab.badge !== undefined && (
-              <span
-                className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[8px] font-bold ${
-                  tab.key === active
-                    ? "bg-[#287A50] text-white"
-                    : "bg-[#E5EAE6] text-[#78827C]"
-                }`}
-              >
-                {tab.badge}
-              </span>
-            )}
-          </button>
-        ))}
+        {items.map((tab, index) => {
+          const isActive = tab.key === active;
+
+          return (
+            <button
+              key={tab.key}
+              ref={(element) => {
+                tabRefs.current[index] = element;
+              }}
+              id={getTabId(tab.key)}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={getPanelId(tab.key)}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => select(tab.key)}
+              onKeyDown={(event) => handleKeyDown(event, index)}
+              className={[
+                "flex shrink-0 items-center gap-1.5",
+                "border-b-2 px-4 py-2.5",
+                "text-[11px] font-medium",
+                "transition-colors duration-150",
+                "focus-visible:outline-none focus-visible:ring-2",
+                "focus-visible:ring-inset focus-visible:ring-[#287A50]",
+                isActive
+                  ? "border-[#287A50] text-[#287A50]"
+                  : "border-transparent text-[#78827C] hover:text-[#202824]",
+              ].join(" ")}
+            >
+              <span>{tab.label}</span>
+
+              {tab.badge !== undefined && (
+                <span
+                  className={[
+                    "inline-flex h-4 min-w-4 items-center justify-center",
+                    "rounded-full px-1 text-[8px] font-bold",
+                    isActive
+                      ? "bg-[#287A50] text-white"
+                      : "bg-[#E5EAE6] text-[#78827C]",
+                  ].join(" ")}
+                >
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
-      <div role="tabpanel" className="mt-4">
-        {activePanel}
-      </div>
+
+      {active && (
+        <div
+          id={getPanelId(active)}
+          role="tabpanel"
+          aria-labelledby={getTabId(active)}
+          tabIndex={0}
+          className="mt-4 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#287A50]"
+        >
+          {activePanel}
+        </div>
+      )}
     </div>
   );
 }

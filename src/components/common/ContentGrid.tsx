@@ -1,3 +1,4 @@
+
 import React, { type ReactNode } from "react";
 
 export interface ContentGridProps {
@@ -24,8 +25,8 @@ export function ContentGrid({
   return (
     <div
       className={[
-        "grid",
-        COL_STYLES[columns] ?? COL_STYLES[3],
+        "grid min-w-0 auto-rows-min",
+        COL_STYLES[columns],
         gap,
         className,
       ]

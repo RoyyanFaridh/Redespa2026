@@ -1,3 +1,4 @@
+
 import React from "react";
 
 export interface LoadingStateProps {
@@ -20,16 +21,17 @@ export function LoadingState({
   return (
     <div
       className={[
-        "mx-auto flex flex-col items-center justify-center gap-3 py-8",
+        "mx-auto flex min-w-0 flex-col items-center justify-center gap-3 py-8",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
+      role="status"
       aria-live="polite"
-      aria-label="Loading"
+      aria-atomic="true"
     >
       <svg
-        className={`${SPINNER_SIZES[size]} animate-spin text-[#287A50]`}
+        className={`${SPINNER_SIZES[size]} animate-spin text-[#287A50] motion-reduce:animate-none`}
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"
@@ -43,14 +45,18 @@ export function LoadingState({
           stroke="currentColor"
           strokeWidth="3"
         />
+
         <path
           className="opacity-75"
           fill="currentColor"
           d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
         />
       </svg>
+
       {message && (
-        <p className="text-[11px] text-[#78827C]">{message}</p>
+        <p className="text-center text-[11px] text-[#78827C]">
+          {message}
+        </p>
       )}
     </div>
   );

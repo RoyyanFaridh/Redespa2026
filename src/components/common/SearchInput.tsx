@@ -1,5 +1,10 @@
+
 "use client";
-import React, { forwardRef, type InputHTMLAttributes } from "react";
+
+import React, {
+  forwardRef,
+  type InputHTMLAttributes,
+} from "react";
 
 export interface SearchInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
@@ -34,12 +39,22 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       className = "",
       onClear,
       value,
+      defaultValue,
+      disabled,
       ...rest
     },
     ref,
   ) => {
+    const hasValue =
+      value !== undefined
+        ? String(value).length > 0
+        : defaultValue !== undefined
+          ? String(defaultValue).length > 0
+          : false;
+
     const baseClasses = [
-      "w-full rounded-xl border border-[#E5EAE6] bg-white transition-colors duration-150",
+      "w-full min-w-0 rounded-xl border border-[#E5EAE6] bg-white",
+      "transition-colors duration-150",
       "placeholder:text-[#9AA39D]",
       "focus:outline-none focus:ring-2 focus:ring-[#65B98A]/30 focus:border-[#287A50]",
       "hover:border-[#287A50]/40",
@@ -51,9 +66,10 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       .join(" ");
 
     return (
-      <div className={`relative ${wrapperClassName}`}>
+      <div className={`relative min-w-0 ${wrapperClassName}`}>
         <span
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-[#9AA39D] ${ICON_POSITIONS[inputSize]}`}
+          aria-hidden="true"
         >
           <svg
             viewBox="0 0 24 24"
@@ -61,25 +77,41 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             stroke="currentColor"
             strokeWidth="2"
             className={ICON_SIZES[inputSize]}
-            aria-hidden="true"
           >
             <circle cx="11" cy="11" r="8" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.35-4.35" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="m21 21-4.35-4.35"
+            />
           </svg>
         </span>
+
         <input
           ref={ref}
           type="search"
           value={value}
+          defaultValue={defaultValue}
+          disabled={disabled}
           className={baseClasses}
           {...rest}
         />
-        {onClear && value && (
+
+        {onClear && hasValue && (
           <button
             type="button"
             onClick={onClear}
+            disabled={disabled}
             aria-label="Hapus pencarian"
-            className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9AA39D] hover:text-[#78827C]`}
+            className={[
+              "absolute right-2.5 top-1/2 -translate-y-1/2",
+              "rounded-md text-[#9AA39D]",
+              "transition-colors duration-150",
+              "hover:text-[#78827C]",
+              "focus-visible:outline-none focus-visible:ring-2",
+              "focus-visible:ring-[#65B98A]/40",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+            ].join(" ")}
           >
             <svg
               viewBox="0 0 24 24"
@@ -103,4 +135,5 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 );
 
 SearchInput.displayName = "SearchInput";
+
 export default SearchInput;

@@ -1,169 +1,136 @@
+
 "use client";
 
-import React, { useMemo } from "react";
 import type { KelompokStat } from "../../backend/admin/dashboard-actions";
+import { Card, CardBody } from "../common";
 
 type Props = {
   data: KelompokStat[];
   totalAnggota: number;
 };
 
-const KELOMPOK_COLOR_MAP: Record<
-  string,
-  { bar: string; barHover: string; text: string; bgSoft: string; dot: string; border: string }
-> = {
-  Carikan: {
-    bar: "bg-[#287A50]",
-    barHover: "hover:bg-[#1f5f3e]",
-    text: "text-[#287A50]",
-    bgSoft: "bg-[#E6F2EA]",
-    dot: "bg-[#287A50]",
-    border: "border-[#65B98A]/30",
-  },
-  "Pandak 1": {
-    bar: "bg-[#3B82F6]",
-    barHover: "hover:bg-[#2563EB]",
-    text: "text-blue-600",
-    bgSoft: "bg-blue-50",
-    dot: "bg-blue-500",
-    border: "border-blue-200",
-  },
-  "Pandak 2": {
-    bar: "bg-[#10B981]",
-    barHover: "hover:bg-[#059669]",
-    text: "text-emerald-600",
-    bgSoft: "bg-emerald-50",
-    dot: "bg-emerald-500",
-    border: "border-emerald-200",
-  },
-  "Pandak 3": {
-    bar: "bg-[#F59E0B]",
-    barHover: "hover:bg-[#D97706]",
-    text: "text-amber-600",
-    bgSoft: "bg-amber-50",
-    dot: "bg-amber-500",
-    border: "border-amber-200",
-  },
-  "Pandak 4": {
-    bar: "bg-[#8B5CF6]",
-    barHover: "hover:bg-[#7C3AED]",
-    text: "text-purple-600",
-    bgSoft: "bg-purple-50",
-    dot: "bg-purple-500",
-    border: "border-purple-200",
-  },
-  Payungan: {
-    bar: "bg-[#06B6D4]",
-    barHover: "hover:bg-[#0891B2]",
-    text: "text-cyan-600",
-    bgSoft: "bg-cyan-50",
-    dot: "bg-cyan-500",
-    border: "border-cyan-200",
-  },
+const KELOMPOK_COLOR_MAP: Record<string, string> = {
+  Carikan: "bg-[#287A50]",
+  "Pandak 1": "bg-blue-500",
+  "Pandak 2": "bg-emerald-500",
+  "Pandak 3": "bg-amber-500",
+  "Pandak 4": "bg-purple-500",
+  Payungan: "bg-cyan-500",
 };
 
-export function DashboardKelompokChart({ data, totalAnggota }: Props) {
-  const maxJumlah = Math.max(...data.map((d) => d.jumlah), 1);
+const DEFAULT_COLOR = "bg-[#287A50]";
 
-  // Cari kelompok dengan jumlah anggota terbanyak
-  const kelompokTerbanyak = useMemo(() => {
-    if (!data || data.length === 0) return null;
-    return [...data].sort((a, b) => b.jumlah - a.jumlah)[0];
-  }, [data]);
+export function DashboardKelompokChart({
+  data,
+  totalAnggota,
+}: Props) {
+  const kelompokTerbanyak =
+    data.length > 0
+      ? data.reduce((highest, current) =>
+        current.jumlah > highest.jumlah ? current : highest,
+      )
+      : null;
 
-  const rataRata = useMemo(() => {
-    if (!data || data.length === 0) return 0;
-    return Math.round(totalAnggota / data.length);
-  }, [data, totalAnggota]);
+  const rataRata =
+    data.length > 0
+      ? Math.round(totalAnggota / data.length)
+      : 0;
 
   return (
-    <div className="flex flex-col gap-2.5">
-      {/* Header Full-Width */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#E5EAE6] pb-2">
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#287A50]" />
-          <div>
-            <h3 className="text-xs font-semibold text-[#202824]">
-              Distribusi Anggota per Kelompok Desa Pandak
+    <Card className="shadow-2xs">
+      <CardBody className="p-4 sm:p-5">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-xs font-semibold text-[#202824] sm:text-[13px]">
+              Distribusi Anggota per Kelompok
             </h3>
-            <p className="text-[10px] font-normal text-[#78827C]">
-              Sebaran populasi Jamaah di 6 kelompok wilayah Desa Pandak
+            <p className="mt-1 text-[10px] text-[#78827C] sm:text-[11px]">
+              Sebaran jamaah di 6 kelompok wilayah Desa Pandak.
+            </p>
+          </div>
+
+          <div className="shrink-0 text-right">
+            <p className="text-[9px] font-medium text-[#8A948E]">
+              Total Jamaah
+            </p>
+            <p className="mt-0.5 text-lg font-bold leading-none tracking-tight text-[#287A50] sm:text-xl">
+              {totalAnggota.toLocaleString("id-ID")}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-[10px]">
-          <span className="hidden text-[#78827C] sm:inline">
+        {/* Summary */}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-y border-[#E5EAE6] py-2.5">
+          <p className="text-[10px] text-[#78827C]">
             Terbanyak:{" "}
-            <span className="font-medium text-[#202824]">
-              {kelompokTerbanyak?.kelompok ?? "-"} ({kelompokTerbanyak?.jumlah ?? 0} Jamaah)
+            <span className="font-semibold text-[#202824]">
+              {kelompokTerbanyak?.kelompok ?? "-"}
             </span>
-            {" · "}Rata-rata:{" "}
-            <span className="font-medium text-[#202824]">{rataRata}</span> / kelompok
-          </span>
-          <span className="rounded-lg bg-[#E6F2EA] px-2.5 py-0.5 font-medium text-[#287A50]">
-            Total {totalAnggota} Jamaah
-          </span>
+          </p>
+
+          <span className="hidden h-3 w-px bg-[#E5EAE6] sm:block" />
+
+          <p className="text-[10px] text-[#78827C]">
+            Rata-rata:{" "}
+            <span className="font-semibold text-[#202824]">
+              {rataRata.toLocaleString("id-ID")} Jamaah
+            </span>
+          </p>
         </div>
-      </div>
 
-      {/* Grid 6 Kelompok Membentang Horizontal Penuh (Full-Width) */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {data.map((item) => {
-          const colors = KELOMPOK_COLOR_MAP[item.kelompok] ?? {
-            bar: "bg-[#287A50]",
-            barHover: "hover:bg-[#206440]",
-            text: "text-[#287A50]",
-            bgSoft: "bg-[#E6F2EA]",
-            dot: "bg-[#287A50]",
-            border: "border-[#65B98A]/30",
-          };
-          const widthPercent =
-            totalAnggota > 0 ? Math.round((item.jumlah / totalAnggota) * 100) : 0;
-          const barRatio =
-            maxJumlah > 0 ? Math.round((item.jumlah / maxJumlah) * 100) : 0;
+        {/* Group Distribution */}
+        {data.length > 0 ? (
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            {data.map((item) => {
+              const colors =
+                KELOMPOK_COLOR_MAP[item.kelompok] ?? DEFAULT_COLOR;
 
-          return (
-            <div
-              key={item.kelompok}
-              className="flex flex-col justify-between rounded-xl border border-[#E5EAE6] bg-[#F5F7F5]/60 p-2.5 transition hover:border-[#65B98A]/40 hover:bg-white"
-            >
-              {/* Header Kelompok */}
-              <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${colors.dot}`} />
-                  <span className="truncate text-[11px] font-medium text-[#202824]">
-                    {item.kelompok}
-                  </span>
-                </div>
-                <span className="text-[10px] font-normal text-[#8A948E]">
-                  {widthPercent}%
-                </span>
-              </div>
+              const percentage =
+                totalAnggota > 0
+                  ? Math.round((item.jumlah / totalAnggota) * 100)
+                  : 0;
 
-              {/* Angka Utama */}
-              <div className="my-1.5 flex items-baseline justify-between">
-                <span className={`text-lg font-semibold tracking-tight ${colors.text}`}>
-                  {item.jumlah}
-                </span>
-                <span className="text-[9px] font-normal text-[#78827C]">
-                  Jamaah
-                </span>
-              </div>
+              return (
+                <Card
+                  key={item.kelompok}
+                  className="rounded-xl shadow-none transition hover:border-[#65B98A]/50 hover:bg-[#FAFCFA]"
+                >
+                  <CardBody className="p-3">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${colors}`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-[10px] font-medium text-[#536057] sm:text-[11px]">
+                        {item.kelompok}
+                      </span>
+                    </div>
 
-              {/* Progress Bar Horizontal Proporsional */}
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5EAE6]">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${colors.bar}`}
-                  style={{ width: `${Math.max(barRatio, 6)}%` }}
-                  title={`${item.kelompok}: ${item.jumlah} Jamaah (${widthPercent}%)`}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+                    <p className="mt-2 text-xl font-bold leading-none tracking-tight text-[#202824] tabular-nums">
+                      {item.jumlah.toLocaleString("id-ID")}
+                    </p>
+
+                    <p className="mt-1 text-[10px] text-[#8A948E] tabular-nums">
+                      {percentage}% dari total
+                    </p>
+                  </CardBody>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-4 rounded-xl border border-dashed border-[#DCE5DE] bg-[#F8FAF8] px-4 py-7 text-center">
+            <p className="text-[11px] font-medium text-[#536057]">
+              Belum ada data kelompok
+            </p>
+            <p className="mt-1 text-[10px] text-[#8A948E]">
+              Data distribusi anggota belum tersedia.
+            </p>
+          </div>
+        )}
+      </CardBody>
+    </Card>
   );
 }
 

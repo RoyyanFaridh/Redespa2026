@@ -1,5 +1,13 @@
 "use client";
-import React, { useState, type ReactNode } from "react";
+
+import React, {
+  cloneElement,
+  isValidElement,
+  useId,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 export interface TooltipProps {
   content: string;
@@ -8,11 +16,14 @@ export interface TooltipProps {
   className?: string;
 }
 
-const POSITION_STYLES: Record<string, string> = {
-  top: "bottom-full left-1/2 -translate-x-1/2 mb-2",
-  bottom: "top-full left-1/2 -translate-x-1/2 mt-2",
-  left: "right-full top-1/2 -translate-y-1/2 mr-2",
-  right: "left-full top-1/2 -translate-y-1/2 ml-2",
+const POSITION_STYLES: Record<
+  NonNullable<TooltipProps["position"]>,
+  string
+> = {
+  top: "bottom-full left-1/2 mb-2 -translate-x-1/2",
+  bottom: "left-1/2 top-full mt-2 -translate-x-1/2",
+  left: "right-full top-1/2 mr-2 -translate-y-1/2",
+  right: "left-full top-1/2 ml-2 -translate-y-1/2",
 };
 
 export function Tooltip({
@@ -22,6 +33,27 @@ export function Tooltip({
   className = "",
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
+  const tooltipId = useId();
+
+  const enhancedChildren = isValidElement(children)
+    ? cloneElement(
+      children as ReactElement<{
+        "aria-describedby"?: string;
+      }>,
+      {
+        "aria-describedby": [
+          (
+            children.props as {
+              "aria-describedby"?: string;
+            }
+          )["aria-describedby"],
+          tooltipId,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      },
+    )
+    : children;
 
   return (
     <span
@@ -29,24 +61,36 @@ export function Tooltip({
       onMouseEnter={() => setVisible(true)}
       onMouseLeave={() => setVisible(false)}
       onFocus={() => setVisible(true)}
-      onBlur={() => setVisible(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+          setVisible(false);
+        }
+      }}
     >
-      {children}
-      {visible && (
-        <span
-          role="tooltip"
-          className={[
-            "pointer-events-none absolute z-50 max-w-[220px] rounded-lg bg-[#181C1B] px-2.5 py-1.5 text-[10px] leading-4 text-white shadow-md whitespace-nowrap",
-            "transition-opacity duration-150 motion-reduce:transition-none",
-            POSITION_STYLES[position],
-            className,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {content}
-        </span>
-      )}
+      {enhancedChildren}
+
+      <span
+        id={tooltipId}
+        role="tooltip"
+        aria-hidden={!visible}
+        className={[
+          "pointer-events-none absolute z-50",
+          "max-w-[220px] whitespace-nowrap",
+          "rounded-lg bg-[#181C1B]",
+          "px-2.5 py-1.5",
+          "text-[10px] leading-4 text-white",
+          "shadow-md",
+          "transition-opacity duration-150",
+          "motion-reduce:transition-none",
+          visible ? "visible opacity-100" : "invisible opacity-0",
+          POSITION_STYLES[position],
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {content}
+      </span>
     </span>
   );
 }

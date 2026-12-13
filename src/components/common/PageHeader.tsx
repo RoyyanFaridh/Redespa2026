@@ -1,3 +1,4 @@
+
 import React, { type ReactNode } from "react";
 
 export interface PageHeaderProps {
@@ -16,17 +17,24 @@ export function PageHeader({
   className = "",
 }: PageHeaderProps) {
   return (
-    <header className={`flex flex-col gap-2 ${className}`}>
-      <div>
+    <header
+      className={[
+        "flex flex-col gap-2",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div className="min-w-0">
         {eyebrow && (
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#287A50]">
             {eyebrow}
           </p>
         )}
 
-        <div className="mt-1 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="mt-1 flex flex-row items-start justify-between gap-2 sm:items-center sm:gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-bold tracking-tight text-[#202824] sm:text-2xl">
+            <h1 className="text-lg font-bold tracking-tight text-[#202824] sm:truncate sm:text-2xl">
               {title}
             </h1>
 
@@ -38,7 +46,7 @@ export function PageHeader({
           </div>
 
           {actions && (
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex w-fit shrink-0 flex-wrap items-start justify-end gap-1.5 sm:gap-2">
               {actions}
             </div>
           )}

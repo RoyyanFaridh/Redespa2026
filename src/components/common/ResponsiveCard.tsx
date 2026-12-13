@@ -21,31 +21,42 @@ export function ResponsiveCard({
   hoverable = false,
   className = "",
 }: ResponsiveCardProps) {
+  const hasHeader = Boolean(title || description || headerAction);
+
   return (
     <div
       className={[
-        "overflow-hidden rounded-2xl bg-white shadow-xs",
+        "min-w-0 overflow-hidden rounded-2xl bg-white shadow-xs",
         bordered ? "border border-[#E5EAE6]" : "",
-        hoverable ? "transition-shadow duration-200 hover:shadow-md" : "",
+        hoverable
+          ? "transition-shadow duration-200 hover:shadow-md"
+          : "",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      {(title || description || headerAction) && (
-        <div className="flex items-start justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3 sm:px-5">
-          <div className="min-w-0">
+      {hasHeader && (
+        <div
+          className={[
+            "flex min-w-0 items-start justify-between gap-3",
+            "border-b border-[#E5EAE6] px-4 py-3 sm:px-5",
+          ].join(" ")}
+        >
+          <div className="min-w-0 flex-1">
             {title && (
-              <h3 className="text-[12px] font-semibold text-[#202824]">
+              <h3 className="break-words text-[12px] font-semibold text-[#202824]">
                 {title}
               </h3>
             )}
+
             {description && (
-              <p className="mt-0.5 text-[10px] leading-4 text-[#78827C]">
+              <p className="mt-0.5 break-words text-[10px] leading-4 text-[#78827C]">
                 {description}
               </p>
             )}
           </div>
+
           {headerAction && (
             <div className="flex shrink-0 items-center gap-2">
               {headerAction}
@@ -54,10 +65,17 @@ export function ResponsiveCard({
         </div>
       )}
 
-      <div className="p-4 sm:p-5">{children}</div>
+      <div className="min-w-0 p-4 sm:p-5">
+        {children}
+      </div>
 
       {footer && (
-        <div className="border-t border-[#E5EAE6] bg-[#F5F7F5] px-4 py-3 sm:px-5">
+        <div
+          className={[
+            "border-t border-[#E5EAE6] bg-[#F5F7F5]",
+            "px-4 py-3 sm:px-5",
+          ].join(" ")}
+        >
           {footer}
         </div>
       )}

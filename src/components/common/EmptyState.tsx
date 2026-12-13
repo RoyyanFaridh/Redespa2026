@@ -1,3 +1,4 @@
+
 import React, { type ReactNode } from "react";
 
 export interface EmptyStateProps {
@@ -32,28 +33,37 @@ export function EmptyState({
   return (
     <div
       className={[
-        "mx-auto flex max-w-sm flex-col items-center px-6 py-8 text-center",
+        "mx-auto flex w-full min-w-0 max-w-sm",
+        "flex-col items-center px-6 py-8 text-center",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F2EA]">
+      <div
+        className="mb-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F2EA]"
+        aria-hidden="true"
+      >
         {icon ?? defaultIcon}
       </div>
 
-      <p className="text-[12px] font-semibold text-[#202824]">{title}</p>
+      <h3 className="break-words text-[12px] font-semibold text-[#202824]">
+        {title}
+      </h3>
 
       {description && (
-        <p className="mt-1 text-[11px] leading-4.5 text-[#78827C]">
+        <p className="mt-1 break-words text-[11px] leading-[1.125rem] text-[#78827C]">
           {description}
         </p>
       )}
 
-      {action && <div className="mt-4">{action}</div>}
+      {action && (
+        <div className="mt-4 flex max-w-full flex-wrap items-center justify-center gap-2">
+          {action}
+        </div>
+      )}
     </div>
   );
 }
 
 export default EmptyState;
-

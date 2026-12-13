@@ -1,3 +1,4 @@
+
 import React, { type ReactNode } from "react";
 
 export interface ButtonGroupProps {
@@ -14,7 +15,7 @@ export function ButtonGroup({
   return (
     <div
       className={[
-        "flex items-center",
+        "flex min-w-0 flex-wrap items-center",
         gap,
         className,
       ]

@@ -5,7 +5,10 @@ export interface StatCardProps {
   label: string;
   value: string | number;
   description?: string;
-  trend?: { value: string; positive: boolean };
+  trend?: {
+    value: string;
+    positive: boolean;
+  };
   className?: string;
   size?: "sm" | "md";
 }
@@ -24,47 +27,72 @@ export function StatCard({
   return (
     <div
       className={[
-        "overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white transition-shadow duration-200 hover:shadow-xs",
+        "min-w-0 overflow-hidden rounded-2xl",
+        "border border-[#E5EAE6] bg-white",
+        "transition-shadow duration-200 hover:shadow-xs",
         isCompact ? "p-3 sm:p-3.5" : "p-3.5 sm:p-4",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10px] font-medium uppercase tracking-wider text-[#78827C]">
             {label}
           </p>
+
           <p
             className={[
-              "font-bold tracking-tight text-[#202824]",
-              isCompact ? "mt-0.5 text-lg sm:text-xl" : "mt-1 text-xl sm:text-2xl",
+              "mt-1 break-words font-bold tracking-tight text-[#202824]",
+              "tabular-nums",
+              isCompact
+                ? "text-lg sm:text-xl"
+                : "text-xl sm:text-2xl",
             ].join(" ")}
           >
             {value}
           </p>
+
           {description && (
-            <p className="mt-0.5 truncate text-[9px] text-[#78827C]">
+            <p className="mt-0.5 break-words text-[9px] text-[#78827C]">
               {description}
             </p>
           )}
+
           {trend && (
             <p
-              className={`mt-0.5 text-[9px] font-medium ${
-                trend.positive ? "text-[#287A50]" : "text-red-600"
-              }`}
+              className={[
+                "mt-1 text-[9px] font-medium",
+                trend.positive
+                  ? "text-[#287A50]"
+                  : "text-red-600",
+              ].join(" ")}
             >
-              {trend.positive ? "▲" : "▼"} {trend.value}
+              <span aria-hidden="true">
+                {trend.positive ? "▲" : "▼"}
+              </span>{" "}
+              <span>
+                {trend.value}
+              </span>
+              <span className="sr-only">
+                {trend.positive ? " Tren meningkat" : " Tren menurun"}
+              </span>
             </p>
           )}
         </div>
+
         {icon && (
           <div
             className={[
-              "flex shrink-0 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]",
-              isCompact ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10",
+              "flex shrink-0 items-center justify-center",
+              "rounded-xl bg-[#E6F2EA] text-[#287A50]",
+              "[&>svg]:h-5 [&>svg]:w-5",
+              isCompact
+                ? "h-8 w-8"
+                : "h-9 w-9 sm:h-10 sm:w-10",
             ].join(" ")}
+            aria-hidden="true"
           >
             {icon}
           </div>

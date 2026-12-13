@@ -1,9 +1,12 @@
+
 import React, {
   forwardRef,
+  useId,
   type InputHTMLAttributes,
 } from "react";
 
-export interface FormInputProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface FormInputProps
+  extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   helperText?: string;
   error?: string;
@@ -20,6 +23,7 @@ const SIZE_CLASSES = {
 export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
   (
     {
+      id,
       label,
       helperText,
       error,
@@ -27,15 +31,32 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
       wrapperClassName = "",
       className = "",
       disabled,
+      "aria-describedby": ariaDescribedBy,
       ...rest
     },
     ref,
   ) => {
+    const generatedId = useId();
+    const inputId = id ?? `form-input-${generatedId}`;
+
+    const helperId = `${inputId}-helper`;
+    const errorId = `${inputId}-error`;
+
+    const describedBy = [
+      ariaDescribedBy,
+      error ? errorId : helperText ? helperId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
     const baseClasses = [
-      "w-full rounded-xl border bg-white transition-colors duration-150",
+      "w-full rounded-xl border bg-white",
+      "transition-colors duration-150",
       "placeholder:text-[#9AA39D]",
-      "focus:outline-none focus:ring-2 focus:ring-[#65B98A]/30 focus:border-[#287A50]",
-      "disabled:cursor-not-allowed disabled:bg-[#F5F7F5] disabled:opacity-60",
+      "focus:outline-none focus:ring-2",
+      "focus:ring-[#65B98A]/30 focus:border-[#287A50]",
+      "disabled:cursor-not-allowed",
+      "disabled:bg-[#F5F7F5] disabled:opacity-60",
       SIZE_CLASSES[inputSize],
       error
         ? "border-red-400 focus:border-red-500 focus:ring-red-200"
@@ -48,15 +69,39 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     return (
       <div className={wrapperClassName}>
         {label && (
-          <label className="mb-1 block text-[11px] font-medium text-[#202824]">
+          <label
+            htmlFor={inputId}
+            className="mb-1 block text-[11px] font-medium text-[#202824]"
+          >
             {label}
           </label>
         )}
-        <input ref={ref} disabled={disabled} className={baseClasses} {...rest} />
+
+        <input
+          ref={ref}
+          id={inputId}
+          disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={baseClasses}
+          {...rest}
+        />
+
         {error ? (
-          <p className="mt-1 text-[9px] text-red-600">{error}</p>
+          <p
+            id={errorId}
+            role="alert"
+            className="mt-1 text-[9px] text-red-600"
+          >
+            {error}
+          </p>
         ) : helperText ? (
-          <p className="mt-1 text-[9px] text-[#78827C]">{helperText}</p>
+          <p
+            id={helperId}
+            className="mt-1 text-[9px] text-[#78827C]"
+          >
+            {helperText}
+          </p>
         ) : null}
       </div>
     );
@@ -64,4 +109,5 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
 );
 
 FormInput.displayName = "FormInput";
+
 export default FormInput;

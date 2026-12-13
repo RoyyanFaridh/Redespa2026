@@ -1,9 +1,14 @@
+
 "use client";
+
 import React, {
   useState,
   useCallback,
+  useEffect,
+  useRef,
   createContext,
   useContext,
+  useMemo,
   type ReactNode,
 } from "react";
 
@@ -25,7 +30,11 @@ const ToastContext = createContext<ToastContextType | null>(null);
 
 export function useToast() {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast must be used within ToastProvider");
+
+  if (!ctx) {
+    throw new Error("useToast must be used within ToastProvider");
+  }
+
   return ctx;
 }
 
@@ -43,45 +52,103 @@ const VARIANT_ICONS: Record<ToastVariant, string> = {
   info: "M13 16h-1v-4h-1m1-4h.01",
 };
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+  const timers = useRef(
+    new Map<string, ReturnType<typeof setTimeout>>(),
+  );
+
+  const nextId = useRef(0);
+
   const removeToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    const timer = timers.current.get(id);
+
+    if (timer) {
+      clearTimeout(timer);
+      timers.current.delete(id);
+    }
+
+    setToasts((previous) =>
+      previous.filter((toast) => toast.id !== id),
+    );
   }, []);
 
   const addToast = useCallback(
     (toast: Omit<Toast, "id">) => {
-      const id = Math.random().toString(36).slice(2);
-      setToasts((prev) => [...prev, { ...toast, id }]);
-      const dur = toast.duration ?? 4000;
-      setTimeout(() => removeToast(id), dur);
+      const id = `toast-${Date.now()}-${nextId.current++}`;
+
+      const newToast: Toast = {
+        ...toast,
+        id,
+      };
+
+      setToasts((previous) => [...previous, newToast]);
+
+      const duration = toast.duration ?? 4000;
+
+      // Duration 0 atau negatif berarti toast tidak otomatis ditutup.
+      if (duration > 0) {
+        const timer = setTimeout(() => {
+          removeToast(id);
+        }, duration);
+
+        timers.current.set(id, timer);
+      }
     },
     [removeToast],
   );
 
+  useEffect(() => {
+    return () => {
+      timers.current.forEach((timer) => {
+        clearTimeout(timer);
+      });
+
+      timers.current.clear();
+    };
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({
+      addToast,
+      removeToast,
+    }),
+    [addToast, removeToast],
+  );
+
   return (
-    <ToastContext.Provider value={{ addToast, removeToast }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
-      {/* Toast container */}
+
       <div
-        className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"
-        aria-live="polite"
-        aria-atomic="true"
+        className={[
+          "pointer-events-none fixed bottom-4 right-4 z-[100]",
+          "left-4 flex flex-col gap-2",
+          "sm:left-auto sm:w-auto",
+        ].join(" ")}
+        role="region"
+        aria-label="Notifikasi"
       >
         {toasts.map((toast) => {
           const variant = toast.variant ?? "info";
+
           return (
             <div
               key={toast.id}
-              role="alert"
+              role={variant === "error" ? "alert" : "status"}
+              aria-atomic="true"
               className={[
-                "pointer-events-auto flex min-w-[260px] max-w-sm items-start gap-2.5 rounded-xl border px-4 py-3 shadow-lg",
+                "pointer-events-auto flex w-full min-w-0 items-start gap-2.5",
+                "rounded-xl border px-4 py-3 shadow-lg",
                 "transition-all duration-200 motion-reduce:transition-none",
+                "sm:min-w-[260px] sm:max-w-sm",
                 VARIANT_STYLES[variant],
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              ].join(" ")}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -97,14 +164,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   d={VARIANT_ICONS[variant]}
                 />
               </svg>
-              <p className="flex-1 text-[11px] font-medium leading-4">
+
+              <p className="min-w-0 flex-1 break-words text-[11px] font-medium leading-4">
                 {toast.message}
               </p>
+
               <button
                 type="button"
                 aria-label="Tutup notifikasi"
                 onClick={() => removeToast(toast.id)}
-                className="ml-1 opacity-60 hover:opacity-100 transition-opacity"
+                className={[
+                  "ml-1 shrink-0 rounded-md opacity-60",
+                  "transition-opacity hover:opacity-100",
+                  "focus-visible:outline-none focus-visible:ring-2",
+                  "focus-visible:ring-current",
+                ].join(" ")}
               >
                 <svg
                   viewBox="0 0 24 24"

@@ -1,4 +1,7 @@
-import React from "react";
+
+"use client";
+
+import React, { useId } from "react";
 
 export interface CheckboxOption {
   value: string;
@@ -25,28 +28,51 @@ export function CheckboxGroup({
   error,
   className = "",
 }: CheckboxGroupProps) {
+  const generatedId = useId();
+  const messageId = `${generatedId}-message`;
+
+  const description = error || helperText;
+
   function toggle(value: string) {
     if (values.includes(value)) {
-      onChange(values.filter((v) => v !== value));
+      onChange(values.filter((item) => item !== value));
     } else {
       onChange([...values, value]);
     }
   }
 
   return (
-    <div className={className}>
+    <fieldset
+      className={className}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={description ? messageId : undefined}
+    >
       {label && (
-        <p className="mb-2 text-[11px] font-medium text-[#202824]">{label}</p>
+        <legend className="mb-2 text-[11px] font-medium text-[#202824]">
+          {label}
+        </legend>
       )}
+
       <div className="flex flex-wrap gap-2">
-        {options.map((opt) => {
-          const checked = values.includes(opt.value);
+        {options.map((option, index) => {
+          const checked = values.includes(option.value);
+          const checkboxId = `${generatedId}-${index}`;
+
           return (
             <label
-              key={opt.value}
+              key={option.value}
+              htmlFor={checkboxId}
               className={[
-                "flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-medium transition-colors duration-150 select-none",
-                opt.disabled ? "cursor-not-allowed opacity-50" : "",
+                "flex cursor-pointer items-center gap-1.5",
+                "rounded-xl border px-3 py-2",
+                "text-[11px] font-medium select-none",
+                "transition-colors duration-150",
+                "has-[:focus-visible]:outline-none",
+                "has-[:focus-visible]:ring-2",
+                "has-[:focus-visible]:ring-[#65B98A]/40",
+                option.disabled
+                  ? "cursor-not-allowed opacity-50"
+                  : "",
                 checked
                   ? "border-[#287A50] bg-[#E6F2EA] text-[#287A50]"
                   : "border-[#E5EAE6] bg-white text-[#202824] hover:border-[#287A50]/40",
@@ -55,20 +81,22 @@ export function CheckboxGroup({
                 .join(" ")}
             >
               <input
+                id={checkboxId}
                 type="checkbox"
-                className="sr-only"
+                value={option.value}
+                className="peer sr-only"
                 checked={checked}
-                disabled={opt.disabled}
-                onChange={() => toggle(opt.value)}
+                disabled={option.disabled}
+                onChange={() => toggle(option.value)}
               />
+
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.5"
-                className={`h-3 w-3 transition-opacity duration-100 ${
-                  checked ? "opacity-100" : "opacity-0"
-                }`}
+                className={`h-3 w-3 shrink-0 transition-opacity duration-100 ${checked ? "opacity-100" : "opacity-0"
+                  }`}
                 aria-hidden="true"
               >
                 <path
@@ -77,17 +105,23 @@ export function CheckboxGroup({
                   d="M20 6 9 17l-5-5"
                 />
               </svg>
-              {opt.label}
+
+              <span>{option.label}</span>
             </label>
           );
         })}
       </div>
-      {error ? (
-        <p className="mt-1.5 text-[9px] text-red-600">{error}</p>
-      ) : helperText ? (
-        <p className="mt-1.5 text-[9px] text-[#78827C]">{helperText}</p>
-      ) : null}
-    </div>
+
+      {description && (
+        <p
+          id={messageId}
+          className={`mt-1.5 text-[9px] ${error ? "text-red-600" : "text-[#78827C]"
+            }`}
+        >
+          {description}
+        </p>
+      )}
+    </fieldset>
   );
 }
 

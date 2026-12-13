@@ -6,6 +6,11 @@ export interface CardProps {
   bordered?: boolean;
 }
 
+interface CardSectionProps {
+  children: ReactNode;
+  className?: string;
+}
+
 export function Card({
   children,
   className = "",
@@ -29,14 +34,12 @@ export function Card({
 export function CardHeader({
   children,
   className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+}: CardSectionProps) {
   return (
     <div
       className={[
-        "flex shrink-0 items-center justify-between border-b border-[#E5EAE6] px-4 py-3 sm:px-5",
+        "flex shrink-0 items-center justify-between gap-3",
+        "border-b border-[#E5EAE6] px-4 py-3 sm:px-5",
         className,
       ]
         .filter(Boolean)
@@ -50,12 +53,16 @@ export function CardHeader({
 export function CardBody({
   children,
   className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+}: CardSectionProps) {
   return (
-    <div className={["p-4 sm:p-5", className].filter(Boolean).join(" ")}>
+    <div
+      className={[
+        "min-w-0 p-4 sm:p-5",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {children}
     </div>
   );
@@ -64,14 +71,13 @@ export function CardBody({
 export function CardFooter({
   children,
   className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+}: CardSectionProps) {
   return (
     <div
       className={[
-        "flex shrink-0 items-center justify-between border-t border-[#E5EAE6] bg-[#F5F7F5] px-4 py-3 sm:px-5",
+        "flex shrink-0 items-center justify-between gap-3",
+        "border-t border-[#E5EAE6] bg-[#F5F7F5]",
+        "px-4 py-3 sm:px-5",
         className,
       ]
         .filter(Boolean)
@@ -83,4 +89,3 @@ export function CardFooter({
 }
 
 export default Card;
-

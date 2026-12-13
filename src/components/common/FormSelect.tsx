@@ -1,5 +1,9 @@
+
+"use client";
+
 import React, {
   forwardRef,
+  useId,
   type SelectHTMLAttributes,
 } from "react";
 
@@ -29,6 +33,7 @@ const SIZE_CLASSES = {
 export const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
   (
     {
+      id,
       label,
       helperText,
       error,
@@ -38,10 +43,24 @@ export const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
       wrapperClassName = "",
       className = "",
       disabled,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
       ...rest
     },
     ref,
   ) => {
+    const generatedId = useId();
+    const selectId = id ?? generatedId;
+    const messageId = `${selectId}-message`;
+
+    const description = error || helperText;
+    const describedBy = [
+      ariaDescribedBy,
+      description ? messageId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
     const baseClasses = [
       "w-full rounded-xl border bg-white transition-colors duration-150 cursor-pointer",
       "focus:outline-none focus:ring-2 focus:ring-[#65B98A]/30 focus:border-[#287A50]",
@@ -58,31 +77,54 @@ export const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
     return (
       <div className={wrapperClassName}>
         {label && (
-          <label className="mb-1 block text-[11px] font-medium text-[#202824]">
+          <label
+            htmlFor={selectId}
+            className="mb-1 block text-[11px] font-medium text-[#202824]"
+          >
             {label}
           </label>
         )}
-        <select ref={ref} disabled={disabled} className={baseClasses} {...rest}>
+
+        <select
+          ref={ref}
+          id={selectId}
+          disabled={disabled}
+          aria-invalid={error ? true : ariaInvalid}
+          aria-describedby={describedBy}
+          className={baseClasses}
+          {...rest}
+        >
           {placeholder && (
             <option value="" disabled>
               {placeholder}
             </option>
           )}
-          {options.map((opt) => (
-            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-              {opt.label}
+
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
             </option>
           ))}
         </select>
-        {error ? (
-          <p className="mt-1 text-[9px] text-red-600">{error}</p>
-        ) : helperText ? (
-          <p className="mt-1 text-[9px] text-[#78827C]">{helperText}</p>
-        ) : null}
+
+        {description && (
+          <p
+            id={messageId}
+            className={`mt-1 text-[9px] ${error ? "text-red-600" : "text-[#78827C]"
+              }`}
+          >
+            {description}
+          </p>
+        )}
       </div>
     );
   },
 );
 
 FormSelect.displayName = "FormSelect";
+
 export default FormSelect;
