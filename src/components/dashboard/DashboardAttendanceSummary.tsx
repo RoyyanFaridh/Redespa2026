@@ -162,7 +162,7 @@ export function DashboardAttendanceSummary({
             </p>
           </div>
 
-          <div className="relative flex flex-1 items-end gap-2 border-b border-[#E5EAE6] px-1 pb-1 sm:gap-4">
+          <div className="relative isolate flex flex-1 items-end gap-2 border-b border-[#E5EAE6] px-1 pb-1 sm:gap-4">
             <div className="pointer-events-none absolute inset-x-0 top-0 border-b border-dashed border-[#E5EAE6]" />
             <div className="pointer-events-none absolute inset-x-0 top-1/3 border-b border-dashed border-[#E5EAE6]/70" />
             <div className="pointer-events-none absolute inset-x-0 top-2/3 border-b border-dashed border-[#E5EAE6]/70" />

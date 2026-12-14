@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Mudamudi } from "../../backend/mudamudi/types";
@@ -6,7 +7,13 @@ import {
   getInitials,
   getAvatarColor,
 } from "../../backend/mudamudi/format";
-import { ModalWrapper, Button, Badge, InfoRow } from "../common";
+import {
+  ModalWrapper,
+  Button,
+  Badge,
+  InfoRow,
+  CloseIcon,
+} from "../common";
 
 type Props = {
   data: Mudamudi;
@@ -48,25 +55,12 @@ export default function DetailModal({ data, onClose }: Props) {
             aria-label="Tutup"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[#78827C] transition hover:bg-[#F0F4F1] hover:text-[#202824]"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 6l12 12M18 6L6 18"
-              />
-            </svg>
+            <CloseIcon className="h-4 w-4" />
           </button>
         </header>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
-          {/* Section: Kelompok & Kelas */}
-          <section className="rounded-xl border border-[#E5EAE6] bg-[#F5F7F5] p-3.5 space-y-3">
+          <section className="space-y-3 rounded-xl border border-[#E5EAE6] bg-[#F5F7F5] p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EAE6] pb-2">
               <h3 className="text-[10px] font-semibold tracking-tight text-[#202824]">
                 Kelompok & Kelas
@@ -87,13 +81,15 @@ export default function DetailModal({ data, onClose }: Props) {
 
             <div className="space-y-2">
               <InfoRow label="Kelompok" value={data.kelompok || "-"} />
-              <InfoRow label="Jenis Kelamin" value={data.jenis_kelamin || "-"} />
+              <InfoRow
+                label="Jenis Kelamin"
+                value={data.jenis_kelamin || "-"}
+              />
             </div>
           </section>
 
-          {/* Section: Informasi Pribadi */}
-          <section className="rounded-xl border border-[#E5EAE6] bg-white p-3.5 shadow-xs space-y-3">
-            <h3 className="text-[10px] font-semibold tracking-tight text-[#202824] border-b border-[#E5EAE6] pb-2">
+          <section className="space-y-3 rounded-xl border border-[#E5EAE6] bg-white p-3.5 shadow-xs">
+            <h3 className="border-b border-[#E5EAE6] pb-2 text-[10px] font-semibold tracking-tight text-[#202824]">
               Informasi Pribadi
             </h3>
 
@@ -102,7 +98,11 @@ export default function DetailModal({ data, onClose }: Props) {
               <InfoRow label="Tempat Lahir" value={data.tempat_lahir || "-"} />
               <InfoRow
                 label="Tahun Lahir"
-                value={data.tahun_lahir !== null ? String(data.tahun_lahir) : "-"}
+                value={
+                  data.tahun_lahir !== null
+                    ? String(data.tahun_lahir)
+                    : "-"
+                }
               />
               <InfoRow label="Pekerjaan" value={data.pekerjaan || "-"} />
               <InfoRow label="No. HP" value={data.no_hp || "-"} />

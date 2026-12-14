@@ -1,6 +1,6 @@
 "use client";
 
-import { Mudamudi } from "../../backend/mudamudi/types";
+import type { Mudamudi } from "../../backend/mudamudi/types";
 import { ConfirmationDialog } from "../common/ConfirmationDialog";
 
 type Props = {
@@ -18,11 +18,11 @@ export default function DeleteConfirmModal({
 }: Props) {
   return (
     <ConfirmationDialog
-      title="Hapus Data Jamaah"
+      title="Hapus Data Muda-Mudi"
       subtitle="Konfirmasi penghapusan anggota"
       message={
         <span>
-          Apakah Anda yakin ingin menghapus data Jamaah atas nama{" "}
+          Apakah Anda yakin ingin menghapus data Muda-Mudi atas nama{" "}
           <span className="font-semibold text-[#202824]">{data.nama}</span>?
         </span>
       }

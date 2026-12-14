@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { Mudamudi } from "../../backend/mudamudi/types";
@@ -7,9 +6,15 @@ import {
   getInitials,
   getAvatarColor,
 } from "../../backend/mudamudi/format";
-import { DetailIcon, EditIcon, DeleteIcon } from "./icons";
-import { IconButton } from "../common/IconButton";
-import { Badge } from "../common/Badge";
+import {
+  DetailIcon,
+  EditIcon,
+  DeleteIcon,
+  UsersIcon,
+  QRCodeIcon,
+  IconButton,
+  Badge,
+} from "../common";
 
 type Props = {
   data: Mudamudi[];
@@ -29,13 +34,13 @@ function DetailColumn({
 }) {
   return (
     <div className="min-w-0">
-      <div className="mb-1 flex min-w-0 items-center text-gray-400">
+      <div className="mb-1 flex min-w-0 items-center text-[#78827C]">
         <span className="truncate text-[8px] font-semibold uppercase tracking-[0.04em]">
           {label}
         </span>
       </div>
 
-      <div className="min-w-0 text-[9px] leading-4 text-gray-700">
+      <div className="min-w-0 text-[9px] leading-4 text-[#202824]">
         {children}
       </div>
     </div>
@@ -66,26 +71,7 @@ export default function MobileList({
       <div className="overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white p-6 text-center shadow-xs md:hidden">
         <div className="mx-auto flex max-w-sm flex-col items-center">
           <span className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <circle
-                cx="12"
-                cy="8"
-                r="4"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M6 20v-1a6 6 0 0 1 12 0v1"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <UsersIcon className="h-4 w-4" />
           </span>
 
           <p className="text-[11px] font-semibold text-[#202824]">
@@ -103,9 +89,10 @@ export default function MobileList({
 
   return (
     <div className="md:hidden">
-      <ul aria-label="Daftar Jamaah" className="space-y-3">
+      <ul aria-label="Daftar Muda-Mudi" className="space-y-3">
         {data.map((s) => {
           const avatarColor = getAvatarColor(s.nama);
+          const kelasList = getKelasList(s.kelas);
 
           return (
             <li
@@ -117,16 +104,14 @@ export default function MobileList({
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <div
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ring-2 ${avatarColor.ring}`}
-                      style={{
-                        backgroundColor: avatarColor.bg,
-                      }}
+                      style={{ backgroundColor: avatarColor.bg }}
                     >
                       {getInitials(s.nama)}
                     </div>
 
                     <div className="min-w-0">
                       <p className="mb-0.5 text-[8px] font-bold uppercase tracking-widest text-[#287A50]">
-                        Jamaah
+                        Muda-Mudi
                       </p>
 
                       <h3 className="wrap-break-word text-[13px] font-bold leading-normal tracking-[-0.01em] text-[#202824] transition-colors group-hover:text-[#287A50]">
@@ -163,13 +148,9 @@ export default function MobileList({
                   <div className="min-w-0 border-l border-[#E5EAE6] pl-2">
                     <DetailColumn label="Kelas">
                       <div className="flex flex-wrap items-center gap-1">
-                        {getKelasList(s.kelas).length > 0 ? (
-                          getKelasList(s.kelas).map((kelas) => (
-                            <Badge
-                              key={kelas}
-                              variant="success"
-                              size="sm"
-                            >
+                        {kelasList.length > 0 ? (
+                          kelasList.map((kelas) => (
+                            <Badge key={kelas} variant="success" size="sm">
                               {kelas}
                             </Badge>
                           ))
@@ -190,48 +171,7 @@ export default function MobileList({
                   title="Tampilkan QR"
                   className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#287A50] text-[11px] font-semibold text-white shadow-xs transition hover:bg-[#206440] active:bg-[#181C1B]"
                 >
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  >
-                    <rect
-                      x="2.5"
-                      y="2.5"
-                      width="6"
-                      height="6"
-                      rx="1"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <rect
-                      x="11.5"
-                      y="2.5"
-                      width="6"
-                      height="6"
-                      rx="1"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <rect
-                      x="2.5"
-                      y="11.5"
-                      width="6"
-                      height="6"
-                      rx="1"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <path
-                      d="M12 12h2v2h-2zM16 12h1.5M12 16h2M16 15v2"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-
+                  <QRCodeIcon className="h-3.5 w-3.5" />
                   <span>Tampilkan QR</span>
                 </button>
 
@@ -263,7 +203,7 @@ export default function MobileList({
       </ul>
 
       <p className="mt-3 text-center text-[9px] leading-4 text-[#78827C]">
-        Menampilkan {data.length} Jamaah
+        Menampilkan {data.length} Muda-Mudi
       </p>
     </div>
   );

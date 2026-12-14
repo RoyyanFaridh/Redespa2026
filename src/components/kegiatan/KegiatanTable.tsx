@@ -266,7 +266,7 @@ export default function KegiatanTable({ initialData }: Props) {
   }
 
   return (
-    <PageContainer maxWidth="8xl">
+    <PageContainer>
       <PageHeader
         eyebrow="Kegiatan"
         title="Data Kegiatan"

@@ -194,7 +194,7 @@ export default function ProfileForm({ user, profile }: Props) {
   const wilayahLabel = profile.desa ?? "Seluruh Desa Pandak";
 
   return (
-    <PageContainer maxWidth="5xl">
+    <PageContainer>
       <PageHeader
         eyebrow="Pengaturan Akun"
         title="Profil Admin"

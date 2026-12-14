@@ -12,10 +12,15 @@ import {
   type ImportWarning,
 } from "../../backend/mudamudi/importExcel";
 
-import { ModalWrapper } from "../common/ModalWrapper";
-import { Button } from "../common/Button";
-import { IconButton } from "../common/IconButton";
-import { UploadIcon } from "./icons";
+import {
+  ModalWrapper,
+  Button,
+  IconButton,
+  UploadIcon,
+  CloseIcon,
+  AlertCircleIcon,
+  CheckIcon,
+} from "../common";
 
 import { ImportUploadStep } from "./import/ImportUploadStep";
 import { ImportPreviewStep } from "./import/ImportPreviewStep";
@@ -228,10 +233,9 @@ export default function ImportModal({ onClose, onSuccess }: Props) {
     previewReady && newCount > 0 && !loading && !importCompleted;
 
   return (
-    <ModalWrapper size="xl" onClose={loading ? () => {} : onClose}>
+    <ModalWrapper size="xl" onClose={loading ? () => { } : onClose}>
       <div className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden bg-white">
-        {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-[#E5EAE6] px-4 py-3 sm:px-6 sm:py-4">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5EAE6] bg-[#E6F2EA] text-[#287A50] sm:h-9 sm:w-9">
               <UploadIcon className="h-4 w-4" />
@@ -241,6 +245,7 @@ export default function ImportModal({ onClose, onSuccess }: Props) {
               <h2 className="text-xs font-semibold tracking-tight text-[#202824]">
                 Import Data Jamaah
               </h2>
+
               <p className="mt-0.5 text-[10px] leading-4 text-[#78827C]">
                 Tambahkan data Jamaah dari file Excel atau CSV
               </p>
@@ -254,45 +259,18 @@ export default function ImportModal({ onClose, onSuccess }: Props) {
             onClick={onClose}
             disabled={loading}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 6l12 12M18 6L6 18"
-              />
-            </svg>
+            <CloseIcon className="h-4 w-4" />
           </IconButton>
-        </div>
+        </header>
 
-        {/* Content */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-6 sm:py-5">
           {error && (
             <div
               role="alert"
               className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 sm:mb-4 sm:px-3.5 sm:py-3"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="mt-0.5 h-4 w-4 shrink-0 text-red-500"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 8v4M12 16h.01"
-                />
-              </svg>
+              <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+
               <p className="whitespace-pre-line text-[10px] leading-4 text-red-600">
                 {error}
               </p>
@@ -302,25 +280,13 @@ export default function ImportModal({ onClose, onSuccess }: Props) {
           {importSummary && (
             <div className="mb-3 rounded-xl border border-[#65B98A]/30 bg-[#E6F2EA] px-3 py-3 sm:mb-4 sm:px-4">
               <div className="flex items-start gap-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#287A50]"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m5 12 4 4L19 6"
-                  />
-                </svg>
+                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#287A50]" />
 
                 <div className="min-w-0">
                   <p className="text-[10px] font-semibold text-[#206440]">
                     Ringkasan Hasil Impor
                   </p>
+
                   <p className="mt-1 whitespace-pre-line text-[9px] leading-4 text-[#206440]">
                     {importSummary}
                   </p>
@@ -335,7 +301,9 @@ export default function ImportModal({ onClose, onSuccess }: Props) {
               loading={loading}
               showMobileHelp={showMobileHelp}
               inputRef={inputRef}
-              onToggleMobileHelp={() => setShowMobileHelp((prev) => !prev)}
+              onToggleMobileHelp={() =>
+                setShowMobileHelp((prev) => !prev)
+              }
               onFileSelectClick={() => inputRef.current?.click()}
               onFileChange={handleFileChange}
             />
@@ -352,8 +320,7 @@ export default function ImportModal({ onClose, onSuccess }: Props) {
           )}
         </div>
 
-        {/* Footer */}
-        <div className="relative z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-[#E5EAE6] bg-[#F5F7F5] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3.5">
+        <footer className="relative z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-[#E5EAE6] bg-[#F5F7F5] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3.5">
           <p className="text-[9px] leading-4 text-[#78827C]">
             {step === "preview"
               ? `${totalReady} data siap ditambahkan`
@@ -399,7 +366,7 @@ export default function ImportModal({ onClose, onSuccess }: Props) {
               </Button>
             )}
           </div>
-        </div>
+        </footer>
       </div>
     </ModalWrapper>
   );

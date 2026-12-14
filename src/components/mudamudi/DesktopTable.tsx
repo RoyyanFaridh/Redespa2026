@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { Mudamudi, SortKey } from "../../backend/mudamudi/types";
@@ -7,9 +6,16 @@ import {
   getInitials,
   getAvatarColor,
 } from "../../backend/mudamudi/format";
-import { DetailIcon, EditIcon, DeleteIcon } from "./icons";
-import { IconButton } from "../common/IconButton";
-import { Badge } from "../common/Badge";
+import {
+  DetailIcon,
+  EditIcon,
+  DeleteIcon,
+  UsersIcon,
+  QRCodeIcon,
+  SortIcon,
+  IconButton,
+  Badge,
+} from "../common";
 
 type Props = {
   data: Mudamudi[];
@@ -25,7 +31,7 @@ type Props = {
 const HEADER_CELL =
   "px-3.5 py-3 text-center text-[10px] font-semibold uppercase tracking-[0.07em] text-[#78827C]";
 
-  function getKelasList(kelas: unknown): string[] {
+function getKelasList(kelas: unknown): string[] {
   if (Array.isArray(kelas)) {
     return kelas.map(String).map((item) => item.trim()).filter(Boolean);
   }
@@ -38,7 +44,14 @@ const HEADER_CELL =
 }
 
 function SortIndicator({ indicator }: { indicator: string }) {
-  const active = Boolean(indicator);
+  const direction =
+    indicator === " ▲"
+      ? "asc"
+      : indicator === " ▼"
+        ? "desc"
+        : "none";
+
+  const active = direction !== "none";
 
   return (
     <span
@@ -48,49 +61,20 @@ function SortIndicator({ indicator }: { indicator: string }) {
         "transition-colors",
         active
           ? "bg-[#E6F2EA] text-[#287A50]"
-          : "text-gray-400 group-hover:bg-gray-200/70 group-hover:text-gray-600",
+          : "text-[#A0AAA3] group-hover:bg-[#E5EAE6] group-hover:text-[#78827C]",
       ].join(" ")}
     >
-      {active ? (
-        indicator === " ▲" ? (
-          <svg viewBox="0 0 20 20" fill="none" className="h-3 w-3">
-            <path
-              d="m5 12 5-5 5 5"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 20 20" fill="none" className="h-3 w-3">
-            <path
-              d="m5 8 5 5 5-5"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )
-      ) : (
-        <svg viewBox="0 0 20 20" fill="none" className="h-3 w-3">
-          <path
-            d="m6 8 4-4 4 4M6 12l4 4 4-4"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      <SortIcon
+        direction={direction}
+        className="h-3 w-3"
+      />
     </span>
   );
 }
 
 function RowNumber({ value }: { value: number }) {
   return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-gray-100 px-1 text-[9px] font-normal tabular-nums text-gray-500 transition-colors group-hover:bg-[#E6F2EA] group-hover:text-[#287A50]">
+    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-[#F5F7F5] px-1 text-[9px] font-normal tabular-nums text-[#78827C] transition-colors group-hover:bg-[#E6F2EA] group-hover:text-[#287A50]">
       {value}
     </span>
   );
@@ -113,53 +97,28 @@ export default function DesktopTable({
 
   return (
     <section
-      aria-label="Daftar Jamaah"
+      aria-label="Daftar Muda-Mudi"
       className="hidden overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white shadow-xs md:block"
     >
       <div className="flex items-center justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5EAE6] bg-[#E6F2EA] text-[#287A50]">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path
-                d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <circle
-                cx="10"
-                cy="7.5"
-                r="3.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M16 4.5a3.5 3.5 0 0 1 0 6.8M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <UsersIcon className="h-4 w-4" />
           </div>
 
           <div className="min-w-0">
             <h2 className="text-[12px] font-bold tracking-tight text-[#202824]">
-              Daftar Jamaah
+              Daftar Muda-Mudi
             </h2>
             <p className="mt-0.5 text-[10px] leading-3.5 text-[#78827C]">
-              Data anggota Jamaah dan informasi presensi
+              Data anggota Muda-Mudi dan informasi presensi
             </p>
           </div>
         </div>
 
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E5EAE6] bg-[#F5F7F5] px-2.5 py-1 text-[10px] font-medium text-[#202824]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#287A50]" />
-          {data.length} Jamaah
+          {data.length} Muda-Mudi
         </span>
       </div>
 
@@ -225,26 +184,7 @@ export default function DesktopTable({
                 <td colSpan={6} className="px-4 py-8 text-center">
                   <div className="mx-auto flex max-w-sm flex-col items-center">
                     <span className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        className="h-4 w-4"
-                        aria-hidden="true"
-                      >
-                        <circle
-                          cx="12"
-                          cy="8"
-                          r="4"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                        />
-                        <path
-                          d="M6 20v-1a6 6 0 0 1 12 0v1"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                        />
-                      </svg>
+                      <UsersIcon className="h-4 w-4" />
                     </span>
 
                     <p className="text-[12px] font-bold text-[#202824]">
@@ -260,6 +200,7 @@ export default function DesktopTable({
             ) : (
               data.map((s, i) => {
                 const avatarColor = getAvatarColor(s.nama);
+                const kelasList = getKelasList(s.kelas);
 
                 return (
                   <tr
@@ -278,9 +219,7 @@ export default function DesktopTable({
                       <div className="flex items-center justify-start gap-2.5">
                         <div
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white ring-2 ${avatarColor.ring}`}
-                          style={{
-                            backgroundColor: avatarColor.bg,
-                          }}
+                          style={{ backgroundColor: avatarColor.bg }}
                         >
                           {getInitials(s.nama)}
                         </div>
@@ -301,13 +240,9 @@ export default function DesktopTable({
 
                     <td className="px-3.5 py-3 text-center align-middle">
                       <div className="flex flex-wrap items-center justify-center gap-1">
-                        {getKelasList(s.kelas).length > 0 ? (
-                          getKelasList(s.kelas).map((kelas) => (
-                            <Badge
-                              key={kelas}
-                              variant="success"
-                              size="sm"
-                            >
+                        {kelasList.length > 0 ? (
+                          kelasList.map((kelas) => (
+                            <Badge key={kelas} variant="success" size="sm">
                               {kelas}
                             </Badge>
                           ))
@@ -316,6 +251,7 @@ export default function DesktopTable({
                         )}
                       </div>
                     </td>
+
                     <td className="px-3 py-3 text-center align-middle">
                       <div className="flex items-center justify-center gap-1">
                         <button
@@ -325,47 +261,7 @@ export default function DesktopTable({
                           title="Tampilkan QR"
                           className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-[#E6F2EA] px-2.5 text-[10px] font-bold text-[#287A50] transition hover:bg-[#D5E8DC]"
                         >
-                          <svg
-                            viewBox="0 0 20 20"
-                            fill="none"
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          >
-                            <rect
-                              x="2.5"
-                              y="2.5"
-                              width="6"
-                              height="6"
-                              rx="1"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                            />
-                            <rect
-                              x="11.5"
-                              y="2.5"
-                              width="6"
-                              height="6"
-                              rx="1"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                            />
-                            <rect
-                              x="2.5"
-                              y="11.5"
-                              width="6"
-                              height="6"
-                              rx="1"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                            />
-                            <path
-                              d="M12 12h2v2h-2zM16 12h1.5M12 16h2M16 15v2"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
+                          <QRCodeIcon className="h-3.5 w-3.5" />
                           <span>QR</span>
                         </button>
 
@@ -415,20 +311,10 @@ export default function DesktopTable({
             anggota
           </p>
 
-          <p className="inline-flex items-center justify-center gap-1.5 text-center text-[9px] text-gray-400">
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              className="h-3.5 w-3.5"
-              aria-hidden="true"
-            >
-              <path
-                d="M10 4v12M4 10h12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+          <p className="inline-flex items-center justify-center gap-1.5 text-center text-[9px] text-[#A0AAA3]">
+            <span aria-hidden="true" className="text-sm leading-none">
+              +
+            </span>
             Klik judul kolom untuk mengurutkan
           </p>
         </footer>

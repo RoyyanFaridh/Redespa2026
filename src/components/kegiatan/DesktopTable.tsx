@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -12,14 +13,21 @@ import type {
   SortKey,
 } from "../../backend/kegiatan/types";
 
-import { DeleteIcon, EditIcon } from "../mudamudi/icons";
-
 import {
+  DeleteIcon,
+  EditIcon,
   CalendarIcon,
   ClockIcon,
+  LocationIcon,
+  ChevronUpIcon,
+  ChevronDownIcon,
+  ChevronsUpDownIcon,
+  PlusIcon,
+} from "../common/icons";
+
+import {
   EmptyState,
   IconButton,
-  LocationIcon,
   ScanButton,
   StatusBadge,
 } from "./shared";
@@ -50,6 +58,12 @@ function SortIndicator({
   active: boolean;
   direction?: "asc" | "desc";
 }) {
+  const Icon = !active
+    ? ChevronsUpDownIcon
+    : direction === "asc"
+      ? ChevronUpIcon
+      : ChevronDownIcon;
+
   return (
     <span
       aria-hidden="true"
@@ -61,39 +75,7 @@ function SortIndicator({
           : "text-[#9AA39D] group-hover:bg-[#F0F4F1] group-hover:text-[#78827C]",
       ].join(" ")}
     >
-      {active ? (
-        direction === "asc" ? (
-          <svg viewBox="0 0 20 20" fill="none" className="h-3 w-3">
-            <path
-              d="m5 12 5-5 5 5"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 20 20" fill="none" className="h-3 w-3">
-            <path
-              d="m5 8 5 5 5-5"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )
-      ) : (
-        <svg viewBox="0 0 20 20" fill="none" className="h-3 w-3">
-          <path
-            d="m6 8 4-4 4 4M6 12l4 4 4-4"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      <Icon className="h-3 w-3" />
     </span>
   );
 }
@@ -122,29 +104,9 @@ export default function DesktopTable({
       <div className="flex items-center justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5EAE6] bg-[#E6F2EA] text-[#287A50]">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <rect
-                x="3.5"
-                y="5"
-                width="17"
-                height="15.5"
-                rx="3"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h3M8 16h6"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <CalendarIcon className="h-4 w-4" />
           </div>
+
           <div className="min-w-0">
             <h2 className="text-[10px] font-semibold tracking-tight text-[#202824]">
               Daftar Kegiatan
@@ -178,8 +140,10 @@ export default function DesktopTable({
               <th scope="col" className={`${HEADER_CELL} text-center`}>
                 No.
               </th>
+
               {columns.map((column) => {
                 const active = sort?.key === column.key;
+
                 return (
                   <th
                     key={column.key}
@@ -206,6 +170,7 @@ export default function DesktopTable({
                       ].join(" ")}
                     >
                       <span>{column.label}</span>
+
                       <SortIndicator
                         active={active}
                         direction={active ? sort.direction : undefined}
@@ -214,9 +179,11 @@ export default function DesktopTable({
                   </th>
                 );
               })}
+
               <th scope="col" className={HEADER_CELL}>
                 Status
               </th>
+
               <th scope="col" className={`${HEADER_CELL} text-right`}>
                 Aksi
               </th>
@@ -238,8 +205,12 @@ export default function DesktopTable({
                   item.jam_mulai,
                   item.jam_selesai,
                 );
-                const scanQRAvailable = itemStatus === "sedang_berlangsung";
+
+                const scanQRAvailable =
+                  itemStatus === "sedang_berlangsung";
+
                 const tanggalMulai = formatTanggal(item.tanggal_mulai);
+
                 const tanggalSelesai =
                   item.tanggal_selesai !== item.tanggal_mulai
                     ? formatTanggal(item.tanggal_selesai)
@@ -263,12 +234,14 @@ export default function DesktopTable({
                     <td className="px-3.5 py-4 align-middle">
                       <div className="flex items-center gap-2">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F5F7F5] text-[#9AA39D] transition-colors group-hover:bg-[#E6F2EA] group-hover:text-[#287A50]">
-                          <CalendarIcon />
+                          <CalendarIcon className="h-3.5 w-3.5" />
                         </span>
+
                         <div className="min-w-0 pt-0.5">
                           <p className="text-[10px] font-medium leading-4 text-[#202824]">
                             {tanggalMulai}
                           </p>
+
                           {tanggalSelesai && (
                             <p className="mt-1 text-[9px] leading-3.5 text-[#9AA39D]">
                               s.d. {tanggalSelesai}
@@ -281,12 +254,14 @@ export default function DesktopTable({
                     <td className="px-3.5 py-4 align-middle">
                       <div className="flex items-start gap-2">
                         <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F5F7F5] text-[#9AA39D] transition-colors group-hover:bg-[#E6F2EA] group-hover:text-[#287A50]">
-                          <ClockIcon />
+                          <ClockIcon className="h-3.5 w-3.5" />
                         </span>
+
                         <div className="min-w-0 pt-0.5">
                           <p className="whitespace-nowrap text-[10px] font-medium leading-4 tabular-nums text-[#202824]">
                             {formatJam(item.jam_mulai)}
                           </p>
+
                           <p className="mt-1 whitespace-nowrap text-[9px] leading-3.5 tabular-nums text-[#9AA39D]">
                             s.d. {formatJam(item.jam_selesai)}
                           </p>
@@ -297,8 +272,9 @@ export default function DesktopTable({
                     <td className="px-3.5 py-4 align-middle">
                       <div className="flex items-start gap-2">
                         <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F5F7F5] text-[#9AA39D] transition-colors group-hover:bg-[#E6F2EA] group-hover:text-[#287A50]">
-                          <LocationIcon />
+                          <LocationIcon className="h-3.5 w-3.5" />
                         </span>
+
                         <span className="min-w-0 wrap-break-word pt-1 text-[10px] leading-4.5 text-[#78827C]">
                           {item.lokasi || (
                             <span className="italic text-[#9AA39D]">
@@ -322,16 +298,19 @@ export default function DesktopTable({
                             if (scanQRAvailable) onScanQR(item);
                           }}
                         />
+
                         <span
                           aria-hidden="true"
                           className="mx-0.5 h-5 w-px shrink-0 bg-[#E5EAE6]"
                         />
+
                         <IconButton
                           label={`Edit ${item.nama}`}
                           onClick={() => onEdit(item)}
                         >
                           <EditIcon />
                         </IconButton>
+
                         <IconButton
                           label={`Hapus ${item.nama}`}
                           onClick={() => onDelete(item)}
@@ -358,20 +337,9 @@ export default function DesktopTable({
             </span>{" "}
             kegiatan
           </p>
+
           <p className="inline-flex items-center gap-1.5 text-[9px] text-[#9AA39D]">
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              className="h-3.5 w-3.5"
-              aria-hidden="true"
-            >
-              <path
-                d="M10 4v12M4 10h12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <PlusIcon className="h-3.5 w-3.5" />
             Klik judul kolom untuk mengurutkan
           </p>
         </footer>

@@ -10,7 +10,7 @@ export default function Page() {
 
   if (!Number.isInteger(kegiatanId) || kegiatanId <= 0) {
     return (
-      <PageContainer maxWidth="5xl">
+      <PageContainer>
         <div className="mx-auto max-w-3xl">
           <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
             <p className="text-xs font-medium text-red-700">

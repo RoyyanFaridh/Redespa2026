@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -18,7 +17,23 @@ import type {
 
 import { validateClient } from "../../backend/mudamudi/validation";
 import { useMudamudiFilter } from "./useMudamudiFilter";
-import { PageContainer, PageHeader, Button, StatCard, ContentGrid } from "../common";
+
+import {
+  PageContainer,
+  PageHeader,
+  Button,
+  StatCard,
+  ContentGrid,
+} from "../common";
+
+import {
+  DownloadIcon,
+  PlusIcon,
+  UsersIcon,
+  MaleIcon,
+  FemaleIcon,
+  GroupsIcon,
+} from "../common/icons";
 
 import SearchFilterBar from "./SearchFilterBar";
 import MudamudiTableView from "./MudamudiTableView";
@@ -34,23 +49,6 @@ import { exportBatchQRCodeZip } from "../../backend/mudamudi/exportQRBatch";
 type Props = {
   initialData: Mudamudi[];
 };
-
-function UploadIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      className="h-4 w-4"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="m7 9 5-5 5 5" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5 20h14" />
-    </svg>
-  );
-}
 
 function getActionError(result: unknown): string {
   if (!result || typeof result !== "object") {
@@ -73,13 +71,8 @@ function getActionError(result: unknown): string {
     return actionResult.errors.map((item) => String(item)).join(", ");
   }
 
-  if (
-    actionResult.errors &&
-    typeof actionResult.errors === "object"
-  ) {
-    return Object.values(
-      actionResult.errors as Record<string, unknown>,
-    )
+  if (actionResult.errors && typeof actionResult.errors === "object") {
+    return Object.values(actionResult.errors as Record<string, unknown>)
       .flat()
       .map((item) => String(item))
       .join(", ");
@@ -206,9 +199,7 @@ export default function MudamudiPage({ initialData }: Props) {
 
     setFieldErrors(errors);
 
-    if (Object.keys(errors).length > 0) {
-      return;
-    }
+    if (Object.keys(errors).length > 0) return;
 
     setError("");
 
@@ -223,8 +214,8 @@ export default function MudamudiPage({ initialData }: Props) {
       closeModal();
       router.refresh();
     } catch (err) {
-      console.error("Gagal menambahkan data Jamaah:", err);
-      setError("Terjadi kesalahan saat menambahkan data Jamaah.");
+      console.error("Gagal menambahkan data Muda-Mudi:", err);
+      setError("Terjadi kesalahan saat menambahkan data Muda-Mudi.");
     }
   }
 
@@ -252,9 +243,7 @@ export default function MudamudiPage({ initialData }: Props) {
 
     setFieldErrors(errors);
 
-    if (Object.keys(errors).length > 0) {
-      return;
-    }
+    if (Object.keys(errors).length > 0) return;
 
     setError("");
 
@@ -269,8 +258,8 @@ export default function MudamudiPage({ initialData }: Props) {
       closeModal();
       router.refresh();
     } catch (err) {
-      console.error("Gagal memperbarui data Jamaah:", err);
-      setError("Terjadi kesalahan saat memperbarui data Jamaah.");
+      console.error("Gagal memperbarui data Muda-Mudi:", err);
+      setError("Terjadi kesalahan saat memperbarui data Muda-Mudi.");
     }
   }
 
@@ -288,8 +277,8 @@ export default function MudamudiPage({ initialData }: Props) {
       closeModal();
       router.refresh();
     } catch (err) {
-      console.error("Gagal menghapus data Jamaah:", err);
-      setError("Terjadi kesalahan saat menghapus data Jamaah.");
+      console.error("Gagal menghapus data Muda-Mudi:", err);
+      setError("Terjadi kesalahan saat menghapus data Muda-Mudi.");
     }
   }
 
@@ -297,20 +286,27 @@ export default function MudamudiPage({ initialData }: Props) {
     router.refresh();
   }
 
-  // Statistik computed dari data aktual
-  const totalLaki = initialData.filter((j) => j.jenis_kelamin === "Laki-laki").length;
-  const totalPerempuan = initialData.filter((j) => j.jenis_kelamin === "Perempuan").length;
-  const totalKelompok = new Set(initialData.map((j) => j.kelompok).filter(Boolean)).size;
+  const totalLaki = initialData.filter(
+    (item) => item.jenis_kelamin === "Laki-laki",
+  ).length;
+
+  const totalPerempuan = initialData.filter(
+    (item) => item.jenis_kelamin === "Perempuan",
+  ).length;
+
+  const totalKelompok = new Set(
+    initialData.map((item) => item.kelompok).filter(Boolean),
+  ).size;
 
   return (
-    <PageContainer maxWidth="9xl">
-      <header className="pb-1">
-        <PageHeader
-          eyebrow="REDESPA"
-          title="Data Muda-Mudi"
-          description="Kelola data generasi penerus Muda-Mudi Desa Pandak."
-          actions={
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <PageContainer className="w-full min-w-0 max-w-none">
+      <PageHeader
+        eyebrow="REDESPA"
+        title="Data Muda-Mudi"
+        description="Kelola data generasi penerus Muda-Mudi Desa Pandak."
+        actions={
+          <div className="flex items-center gap-2">
+            <div className="h-10 w-10 shrink-0 [&>button]:!h-10 [&>button]:!w-10 [&>button]:!min-w-0 [&>button]:!justify-center [&>button]:!gap-0 [&>button]:!px-0 md:h-auto md:w-auto md:[&>button]:!h-9 md:[&>button]:!w-auto md:[&>button]:!gap-2 md:[&>button]:!px-3">
               <Button
                 type="button"
                 variant="outline"
@@ -318,17 +314,23 @@ export default function MudamudiPage({ initialData }: Props) {
                 onClick={() => setShowImportModal(true)}
                 aria-label="Import data"
                 title="Import data"
-                leftIcon={<UploadIcon />}
+                leftIcon={
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                    <DownloadIcon className="!h-4 !w-4" />
+                  </span>
+                }
               >
-                <span className="hidden sm:inline">Import</span>
+                <span className="hidden md:inline">Import</span>
               </Button>
+            </div>
 
-              <ExportDropdown
-                onExportData={() => setShowExportModal(true)}
-                onExportQR={handleExportQR}
-                isExportingQR={isExportingQR}
-              />
+            <ExportDropdown
+              onExportData={() => setShowExportModal(true)}
+              onExportQR={handleExportQR}
+              isExportingQR={isExportingQR}
+            />
 
+            <div className="h-10 w-10 shrink-0 [&>button]:!h-10 [&>button]:!w-10 [&>button]:!min-w-0 [&>button]:!justify-center [&>button]:!gap-0 [&>button]:!px-0 md:h-auto md:w-auto md:[&>button]:!h-9 md:[&>button]:!w-auto md:[&>button]:!gap-2 md:[&>button]:!px-3">
               <Button
                 type="button"
                 variant="primary"
@@ -336,78 +338,79 @@ export default function MudamudiPage({ initialData }: Props) {
                 onClick={openAddModal}
                 aria-label="Tambah Muda-Mudi"
                 title="Tambah Muda-Mudi"
+                leftIcon={
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                    <PlusIcon className="!h-4 !w-4" />
+                  </span>
+                }
               >
-                <span className="sm:hidden">+ Tambah</span>
-                <span className="hidden sm:inline">+ Tambah Muda-Mudi</span>
+                <span className="hidden md:inline">Tambah</span>
               </Button>
             </div>
-          }
-        />
-      </header>
+          </div>
+        }
+      />
 
-      {/* Summary KPI Cards */}
-      <ContentGrid columns={4} className="grid-cols-2 lg:grid-cols-4 mb-1">
-        <StatCard
-          size="sm"
-          label="TOTAL MUDA-MUDI"
-          value={initialData.length}
-          description="Terdaftar dalam database"
-          icon={
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-            </svg>
-          }
-        />
-        <StatCard
-          size="sm"
-          label="LAKI-LAKI"
-          value={totalLaki}
-          description={`${initialData.length > 0 ? Math.round((totalLaki / initialData.length) * 100) : 0}% dari total`}
-          icon={
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-            </svg>
-          }
-        />
-        <StatCard
-          size="sm"
-          label="PEREMPUAN"
-          value={totalPerempuan}
-          description={`${initialData.length > 0 ? Math.round((totalPerempuan / initialData.length) * 100) : 0}% dari total`}
-          icon={
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-            </svg>
-          }
-        />
-        <StatCard
-          size="sm"
-          label="KELOMPOK"
-          value={totalKelompok}
-          description="Kelompok terdistribusi"
-          icon={
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
-            </svg>
-          }
-        />
-      </ContentGrid>
+      <div className="w-full min-w-0">
+        <ContentGrid
+          columns={4}
+          className="mb-1 grid w-full min-w-0 grid-cols-2 lg:grid-cols-4"
+        >
+          <StatCard
+            size="sm"
+            label="TOTAL MUDA-MUDI"
+            value={initialData.length}
+            description="Terdaftar dalam database"
+            icon={<UsersIcon className="h-4 w-4 text-[#7C3AED]" />}
+            iconBg="bg-[#F3E8FF]"
+          />
 
-      <section className="pt-1">
-        <SearchFilterBar
-          search={filter.search}
-          setSearch={filter.setSearch}
-          filterKelas={filter.filterKelas}
-          setFilterKelas={filter.setFilterKelas}
-          filterKelompok={filter.filterKelompok}
-          setFilterKelompok={filter.setFilterKelompok}
-          filterJenisKelamin={filter.filterJenisKelamin}
-          setFilterJenisKelamin={filter.setFilterJenisKelamin}
-          sortConfig={filter.sortConfig}
-          setSortConfig={filter.setSortConfig}
-          hasActiveFilters={filter.hasActiveFilters}
-          onReset={filter.resetAll}
-        />
+          <StatCard
+            size="sm"
+            label="LAKI-LAKI"
+            value={totalLaki}
+            description={`${initialData.length > 0 ? Math.round((totalLaki / initialData.length) * 100) : 0}% dari total`}
+            icon={<MaleIcon className="h-4 w-4 text-[#2563EB]" />}
+            iconBg="bg-[#DBEAFE]"
+          />
+
+          <StatCard
+            size="sm"
+            label="PEREMPUAN"
+            value={totalPerempuan}
+            description={`${initialData.length > 0 ? Math.round((totalPerempuan / initialData.length) * 100) : 0}% dari total`}
+            icon={<FemaleIcon className="h-4 w-4 text-[#DB2777]" />}
+            iconBg="bg-[#FCE7F3]"
+          />
+
+          <StatCard
+            size="sm"
+            label="KELOMPOK"
+            value={totalKelompok}
+            description="Kelompok terdistribusi"
+            icon={<GroupsIcon className="h-4 w-4 text-[#0D9488]" />}
+            iconBg="bg-[#CCFBF1]"
+          />
+        </ContentGrid>
+      </div>
+
+      <section className="w-full min-w-0 pt-1">
+        <div className="w-full min-w-0">
+          <SearchFilterBar
+            search={filter.search}
+            setSearch={filter.setSearch}
+            filterKelas={filter.filterKelas}
+            setFilterKelas={filter.setFilterKelas}
+            filterKelompok={filter.filterKelompok}
+            setFilterKelompok={filter.setFilterKelompok}
+            filterJenisKelamin={filter.filterJenisKelamin}
+            setFilterJenisKelamin={filter.setFilterJenisKelamin}
+            sortConfig={filter.sortConfig}
+            setSortConfig={filter.setSortConfig}
+            hasActiveFilters={filter.hasActiveFilters}
+            onReset={filter.resetAll}
+          />
+        </div>
 
         <MudamudiTableView
           data={filter.displayedData}
@@ -423,17 +426,11 @@ export default function MudamudiPage({ initialData }: Props) {
       </section>
 
       {detailData && (
-        <DetailModal
-          data={detailData}
-          onClose={closeDetailModal}
-        />
+        <DetailModal data={detailData} onClose={closeDetailModal} />
       )}
 
       {qrData && (
-        <MudamudiQRModal
-          data={qrData}
-          onClose={closeQRModal}
-        />
+        <MudamudiQRModal data={qrData} onClose={closeQRModal} />
       )}
 
       {modal?.type === "add" && (
@@ -482,7 +479,6 @@ export default function MudamudiPage({ initialData }: Props) {
         />
       )}
 
-      {/* Floating progress feedback saat export batch QR sedang berlangsung */}
       {isExportingQR && qrExportProgress && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[#287A50]/30 bg-white px-4 py-3 shadow-xl shadow-black/10">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
@@ -491,6 +487,7 @@ export default function MudamudiPage({ initialData }: Props) {
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <circle
                 className="opacity-25"
@@ -507,12 +504,20 @@ export default function MudamudiPage({ initialData }: Props) {
               />
             </svg>
           </div>
+
           <div>
             <p className="text-xs font-semibold text-[#202824]">
               Mengunduh QR Code Batch...
             </p>
             <p className="text-[10px] text-[#78827C]">
-              {qrExportProgress.current} dari {qrExportProgress.total} QR diproses ({Math.round((qrExportProgress.current / Math.max(qrExportProgress.total, 1)) * 100)}%)
+              {qrExportProgress.current} dari {qrExportProgress.total} QR
+              diproses (
+              {Math.round(
+                (qrExportProgress.current /
+                  Math.max(qrExportProgress.total, 1)) *
+                100,
+              )}
+              %)
             </p>
           </div>
         </div>

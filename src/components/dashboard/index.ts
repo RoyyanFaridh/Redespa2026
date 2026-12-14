@@ -5,6 +5,5 @@ export { DashboardAttendanceSummary } from "./DashboardAttendanceSummary";
 export { DashboardUpcomingEvents } from "./DashboardUpcomingEvents";
 export { DashboardKelasBreakdown } from "./DashboardKelasBreakdown";
 export { DashboardTodayStatus } from "./DashboardTodayStatus";
-export { DashboardAttendanceKPI } from "./DashboardAttendanceKPI";
 export { DashboardRecentActivity } from "./DashboardRecentActivity";
 export { DashboardDemografiSection } from "./DashboardDemografiSection";

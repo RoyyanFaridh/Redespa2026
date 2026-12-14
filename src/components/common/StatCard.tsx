@@ -1,7 +1,9 @@
+
 import React, { type ReactNode } from "react";
 
 export interface StatCardProps {
   icon?: ReactNode;
+  iconBg?: string;
   label: string;
   value: string | number;
   description?: string;
@@ -15,6 +17,7 @@ export interface StatCardProps {
 
 export function StatCard({
   icon,
+  iconBg = "bg-[#E6F2EA]",
   label,
   value,
   description,
@@ -46,9 +49,7 @@ export function StatCard({
             className={[
               "mt-1 break-words font-bold tracking-tight text-[#202824]",
               "tabular-nums",
-              isCompact
-                ? "text-lg sm:text-xl"
-                : "text-xl sm:text-2xl",
+              isCompact ? "text-lg sm:text-xl" : "text-xl sm:text-2xl",
             ].join(" ")}
           >
             {value}
@@ -64,17 +65,13 @@ export function StatCard({
             <p
               className={[
                 "mt-1 text-[9px] font-medium",
-                trend.positive
-                  ? "text-[#287A50]"
-                  : "text-red-600",
+                trend.positive ? "text-[#287A50]" : "text-red-600",
               ].join(" ")}
             >
               <span aria-hidden="true">
                 {trend.positive ? "▲" : "▼"}
               </span>{" "}
-              <span>
-                {trend.value}
-              </span>
+              <span>{trend.value}</span>
               <span className="sr-only">
                 {trend.positive ? " Tren meningkat" : " Tren menurun"}
               </span>
@@ -86,11 +83,10 @@ export function StatCard({
           <div
             className={[
               "flex shrink-0 items-center justify-center",
-              "rounded-xl bg-[#E6F2EA] text-[#287A50]",
+              "rounded-xl",
+              iconBg,
               "[&>svg]:h-5 [&>svg]:w-5",
-              isCompact
-                ? "h-8 w-8"
-                : "h-9 w-9 sm:h-10 sm:w-10",
+              isCompact ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10",
             ].join(" ")}
             aria-hidden="true"
           >

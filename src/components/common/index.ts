@@ -29,6 +29,11 @@ export { FormTextarea, type FormTextareaProps } from "./FormTextarea";
 export { FormSelect, type FormSelectProps, type SelectOption } from "./FormSelect";
 export { FormDatePicker, type FormDatePickerProps } from "./FormDatePicker";
 export { SearchInput, type SearchInputProps } from "./SearchInput";
+export { default as SearchFilterBar } from "./SearchFilterBar";
+export type {
+    SearchFilterGroup,
+    SearchFilterSortOption,
+} from "./SearchFilterBar";
 export { FilterDropdown, type FilterDropdownProps, type FilterOption } from "./FilterDropdown";
 export { CheckboxGroup, type CheckboxGroupProps, type CheckboxOption } from "./CheckboxGroup";
 
@@ -49,3 +54,40 @@ export { ToastProvider, useToast, type Toast, type ToastVariant } from "./Toast"
 
 // ─── Misc ────────────────────────────────────────────────────────────────────
 export { BrandLogo } from "./BrandLogo";
+
+export {
+    DetailIcon,
+    EditIcon,
+    DeleteIcon,
+    ChevronLeftIcon,
+    ChevronRightIcon,
+    ChevronDownIcon,
+    DownloadIcon,
+    UploadIcon,
+    PlusIcon,
+    UsersIcon,
+    MaleIcon,
+    FemaleIcon,
+    GroupsIcon,
+    QRCodeIcon,
+    CloseIcon,
+    AlertCircleIcon,
+    SortIcon,
+    CheckIcon,
+    InfoIcon,
+    AlertTriangleIcon,
+    TableIcon,
+    SearchIcon,
+    CalendarIcon,
+    ClockIcon,
+    LocationIcon,
+    ChevronUpIcon,
+    ChevronsUpDownIcon,
+    DashboardIcon,
+    JamaahIcon,
+    PresensiIcon,
+    ProfileIcon,
+    MenuIcon,
+} from "./icons";
+
+export { FormRadioGroup, type FormRadioOption } from "./FormRadioGroup";

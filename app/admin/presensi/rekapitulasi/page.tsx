@@ -6,7 +6,7 @@ export default async function Page() {
   const { desa } = await requireAdmin();
 
   return (
-    <PageContainer maxWidth="9xl">
+    <PageContainer>
       <RekapitulasiPage adminDesa={desa} />
     </PageContainer>
   );

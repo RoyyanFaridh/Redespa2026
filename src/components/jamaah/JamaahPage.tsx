@@ -368,7 +368,7 @@ export default function JamaahPage({ initialData }: Props) {
       : 0;
 
   return (
-    <PageContainer maxWidth="9xl">
+    <PageContainer>
       <header className="pb-1">
         <PageHeader
           eyebrow="REDESPA"

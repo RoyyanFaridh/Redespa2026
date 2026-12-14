@@ -90,7 +90,7 @@ export default async function AdminPage() {
 
       <DashboardQuickActions />
 
-      <div className="grid grid-cols-1 items-stretch gap-3 lg:min-h-[calc(100vh-22rem)] lg:grid-cols-12 lg:gap-3.5">
+      <div className="grid grid-cols-1 items-stretch gap-3 lg:h-[calc(100vh-22rem)] lg:grid-cols-12 lg:gap-3.5">
         <div className="flex min-w-0 lg:col-span-7">
           <div className="w-full [&>*]:h-full">
             <DashboardAttendanceSummary

@@ -1,7 +1,12 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
-import { Mudamudi, SortKey, PerPageOption } from "../../backend/mudamudi/types";
+import type {
+  Mudamudi,
+  SortKey,
+  PerPageOption,
+} from "../../backend/mudamudi/types";
 import MobileList from "./MobileList";
 import DesktopTable from "./DesktopTable";
 import Pagination from "./Pagination";
@@ -60,8 +65,7 @@ export default function MudamudiTableView({
   const paginatedData = data.slice(startIndex, endIndex);
 
   const displayStart = data.length === 0 ? 0 : startIndex + 1;
-
-  const displayEnd = Math.min(startIndex + itemsPerPage, data.length);
+  const displayEnd = Math.min(endIndex, data.length);
 
   function goToPage(page: number) {
     if (page < 1 || page > totalPages) return;

@@ -317,7 +317,7 @@ export default function ScannerPage({ kegiatanId }: Props) {
 
   if (isLoadingKegiatan) {
     return (
-      <PageContainer maxWidth="9xl">
+      <PageContainer>
         <header className="pb-1">
           <PageHeader
             eyebrow="GENARA"
@@ -340,7 +340,7 @@ export default function ScannerPage({ kegiatanId }: Props) {
 
   if (kegiatanError || !kegiatan) {
     return (
-      <PageContainer maxWidth="9xl">
+      <PageContainer>
         <header className="pb-1">
           <PageHeader
             eyebrow="GENARA"
@@ -401,7 +401,7 @@ export default function ScannerPage({ kegiatanId }: Props) {
   ];
 
   return (
-    <PageContainer maxWidth="9xl">
+    <PageContainer>
       <div className="flex min-h-0 flex-col lg:h-[calc(100dvh-5.5rem)] lg:overflow-hidden">
         {/* Header halaman */}
         <header className="shrink-0 pb-2">

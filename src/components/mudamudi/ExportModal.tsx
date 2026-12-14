@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -14,9 +13,12 @@ import {
 
 import { exportPresensiExcel } from "../../backend/mudamudi/exportExcel";
 
-import { ModalWrapper } from "../common/ModalWrapper";
-import { DownloadIcon } from "./icons";
-import { Button } from "../common";
+import {
+  ModalWrapper,
+  Button,
+  DownloadIcon,
+  CloseIcon,
+} from "../common";
 
 type Props = {
   allData: Mudamudi[];
@@ -45,17 +47,15 @@ function MultiSelectChips({
             type="button"
             aria-pressed={isSelected}
             onClick={() => onToggle(option)}
-            className={`
-              inline-flex min-h-8 items-center justify-center
-              rounded-lg border px-2.5 py-1
-              text-[11px] font-medium leading-none
-              transition-colors duration-150
-              active:scale-[0.97]
-              ${isSelected
+            className={[
+              "inline-flex min-h-8 items-center justify-center",
+              "rounded-lg border px-2.5 py-1",
+              "text-[11px] font-medium leading-none",
+              "transition-colors duration-150 active:scale-[0.97]",
+              isSelected
                 ? "border-[#287A50] bg-[#E6F2EA] text-[#287A50]"
-                : "border-[#E5EAE6] bg-white text-gray-600 hover:border-[#B9D8C3] hover:bg-[#F5F9F6]"
-              }
-            `}
+                : "border-[#E5EAE6] bg-white text-[#78827C] hover:border-[#B9D8C3] hover:bg-[#F5F9F6]",
+            ].join(" ")}
           >
             {option}
           </button>
@@ -164,10 +164,10 @@ export default function ExportModal({
   }
 
   const sectionTitleClass =
-    "mb-2 text-[11px] font-semibold text-gray-700";
+    "mb-2 text-[11px] font-semibold text-[#202824]";
 
   const sectionClass =
-    "min-w-0 border-t border-gray-100 pt-3 first:border-t-0 first:pt-0";
+    "min-w-0 border-t border-[#E5EAE6] pt-3 first:border-t-0 first:pt-0";
 
   return (
     <ModalWrapper onClose={onClose} size="xl">
@@ -200,19 +200,7 @@ export default function ExportModal({
             aria-label="Tutup"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#78827C] transition hover:bg-[#F0F4F1] hover:text-[#202824] disabled:opacity-50"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 6l12 12M18 6L6 18"
-              />
-            </svg>
+            <CloseIcon className="h-4 w-4" />
           </button>
         </header>
 
@@ -252,7 +240,7 @@ export default function ExportModal({
               </section>
             </div>
 
-            <div className="min-w-0 space-y-4 border-t border-gray-100 pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <div className="min-w-0 space-y-4 border-t border-[#E5EAE6] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
               <section className={sectionClass}>
                 <p className={sectionTitleClass}>Kelas</p>
 
@@ -272,7 +260,7 @@ export default function ExportModal({
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-gray-100 px-4 py-3 sm:px-6">
+        <div className="shrink-0 border-t border-[#E5EAE6] px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE9DF] bg-[#F5F9F6] px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold text-[#34483A]">
@@ -312,7 +300,7 @@ export default function ExportModal({
             type="button"
             onClick={handleReset}
             disabled={isExporting || activeFilterCount === 0}
-            className="min-h-9 rounded-lg px-2 text-[11px] font-medium text-gray-500 underline underline-offset-2 transition hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="min-h-9 rounded-lg px-2 text-[11px] font-medium text-[#78827C] underline underline-offset-2 transition hover:text-[#202824] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Reset filter
           </button>

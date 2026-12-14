@@ -12,7 +12,11 @@ import {
   Button,
   FormInput,
   FormSelect,
-  CheckboxGroup,
+  FormRadioGroup,
+  PlusIcon,
+  EditIcon,
+  CloseIcon,
+  AlertCircleIcon,
 } from "../common";
 
 type Props = {
@@ -42,8 +46,8 @@ export default function MudamudiFormModal({
     initialData?.jenis_kelamin ?? "",
   );
 
-  const [kelas, setKelas] = useState<string[]>(
-    initialData?.kelas ?? [],
+  const [kelas, setKelas] = useState(
+    initialData?.kelas?.[0] ?? "",
   );
 
   useEffect(() => {
@@ -55,7 +59,7 @@ export default function MudamudiFormModal({
   }, [initialData?.id, initialData?.jenis_kelamin]);
 
   useEffect(() => {
-    setKelas(initialData?.kelas ?? []);
+    setKelas(initialData?.kelas?.[0] ?? "");
   }, [initialData?.id, initialData?.kelas]);
 
   const kelompokOptions = KELOMPOK_OPTIONS.map((opt) => ({
@@ -78,52 +82,26 @@ export default function MudamudiFormModal({
       <form
         key={`${mode}-${initialData?.id ?? "new"}`}
         onSubmit={onSubmit}
-        className="flex max-h-[90dvh] min-h-0 w-full flex-col overflow-hidden bg-white"
+        className="flex max-h-[calc(100dvh-1rem)] min-h-0 w-full flex-col overflow-hidden bg-white"
       >
+        {/* Header */}
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                mode === "add"
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${mode === "add"
                   ? "bg-[#E6F2EA] text-[#287A50]"
                   : "bg-blue-50 text-blue-700"
-              }`}
+                }`}
             >
               {mode === "add" ? (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 5v14M5 12h14"
-                  />
-                </svg>
+                <PlusIcon className="h-4 w-4" />
               ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m16.5 3.5 4 4L8 20l-5 1 1-5Z"
-                  />
-                </svg>
+                <EditIcon className="h-4 w-4" />
               )}
             </div>
 
             <div className="min-w-0">
-              <h2 className="text-[11px] font-semibold leading-5 text-[#202824]">
+              <h2 className="truncate text-[11px] font-semibold leading-5 text-[#202824]">
                 {mode === "add"
                   ? "Tambah Data Muda-Mudi"
                   : "Edit Data Muda-Mudi"}
@@ -141,41 +119,20 @@ export default function MudamudiFormModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[#78827C] transition hover:bg-[#F0F4F1] hover:text-[#202824]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#78827C] transition hover:bg-[#F0F4F1] hover:text-[#202824]"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 6l12 12M18 6L6 18"
-              />
-            </svg>
+            <CloseIcon className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3.5 sm:space-y-4 sm:px-5 sm:py-4">
+        {/* Form Content */}
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3.5 sm:space-y-4 sm:px-5 sm:py-5">
           {error && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="mt-0.5 h-4 w-4 shrink-0 text-red-500"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 8v4M12 16h.01"
-                />
-              </svg>
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5"
+            >
+              <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
 
               <p className="text-[10px] leading-4 text-red-600">
                 {error}
@@ -183,6 +140,7 @@ export default function MudamudiFormModal({
             </div>
           )}
 
+          {/* Nama */}
           <FormInput
             id="nama"
             name="nama"
@@ -194,7 +152,8 @@ export default function MudamudiFormModal({
             error={fieldErrors.nama}
           />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Kelompok dan Jenis Kelamin */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <FormSelect
               id="kelompok"
               name="kelompok"
@@ -220,7 +179,8 @@ export default function MudamudiFormModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Tempat dan Tahun Lahir */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <FormInput
               id="tempat_lahir"
               name="tempat_lahir"
@@ -238,7 +198,7 @@ export default function MudamudiFormModal({
               min="1900"
               max={currentYear}
               step="1"
-              label="Tahun Lahir (Opsional)"
+              label="Tahun Lahir"
               placeholder={String(currentYear - 20)}
               defaultValue={
                 initialData?.tahun_lahir != null
@@ -249,22 +209,19 @@ export default function MudamudiFormModal({
             />
           </div>
 
-          <div>
-            <CheckboxGroup
-              label="Kelas *"
-              options={kelasOptions}
-              values={kelas}
-              onChange={setKelas}
-              helperText="Pilih satu atau beberapa kelas yang sesuai."
-              error={fieldErrors.kelas}
-            />
-            {/* Hidden inputs to make sure FormData picks up the selected kelas in native submit */}
-            {kelas.map((k) => (
-              <input key={k} type="hidden" name="kelas" value={k} />
-            ))}
-          </div>
+          {/* Kelas */}
+          <FormRadioGroup
+            name="kelas"
+            label="Kelas *"
+            options={kelasOptions}
+            value={kelas}
+            onChange={setKelas}
+            helperText="Pilih satu kelas yang sesuai."
+            error={fieldErrors.kelas}
+          />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Pekerjaan dan Nomor HP */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <FormInput
               id="pekerjaan"
               name="pekerjaan"
@@ -288,7 +245,8 @@ export default function MudamudiFormModal({
           </div>
         </div>
 
-        <footer className="flex shrink-0 items-center justify-between border-t border-[#E5EAE6] bg-[#F5F7F5] px-4 py-3 sm:px-5">
+        {/* Footer */}
+        <footer className="flex shrink-0 gap-2 border-t border-[#E5EAE6] bg-[#F5F7F5] px-4 py-3 sm:justify-end sm:px-5">
           <Button
             type="button"
             variant="outline"

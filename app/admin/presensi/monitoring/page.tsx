@@ -6,7 +6,7 @@ export default async function Page() {
   const kegiatan = await getKegiatan();
 
   return (
-    <PageContainer maxWidth="9xl">
+    <PageContainer>
       <MonitoringPage kegiatan={kegiatan} />
     </PageContainer>
   );

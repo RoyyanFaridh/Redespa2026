@@ -8,6 +8,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import LogoutButton from "./LogoutButton";
 import { createClient } from "../../backend/supabase/client";
 import { Avatar, BrandLogo, IconButton } from "../common";
+import {
+  CalendarIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  CloseIcon,
+  DashboardIcon,
+  JamaahIcon,
+  MenuIcon,
+  PresensiIcon,
+  ProfileIcon,
+  UsersIcon,
+} from "../common/icons";
 
 type Account = {
   nama: string;
@@ -19,81 +31,22 @@ const MENU_ITEMS = [
   {
     label: "Dashboard",
     href: "/admin",
-    icon: (
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        className="h-4 w-4 shrink-0"
-        aria-hidden="true"
-      >
-        <rect x="3" y="3" width="5" height="5" rx="1" />
-        <rect x="12" y="3" width="5" height="5" rx="1" />
-        <rect x="3" y="12" width="5" height="5" rx="1" />
-        <rect x="12" y="12" width="5" height="5" rx="1" />
-      </svg>
-    ),
+    icon: <DashboardIcon className="h-4 w-4 shrink-0" />,
   },
   {
     label: "Muda-Mudi",
     href: "/admin/mudamudi",
-    icon: (
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        className="h-4 w-4 shrink-0"
-        aria-hidden="true"
-      >
-        <path
-          d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v1h8v-1zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 16v-1a3 3 0 00-2-2.83M4 12.17A3 3 0 002 15v1h4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
+    icon: <UsersIcon className="h-4 w-4 shrink-0" />,
   },
   {
     label: "Jamaah",
     href: "/admin/jamaah",
-    icon: (
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        className="h-4 w-4 shrink-0"
-        aria-hidden="true"
-      >
-        <circle cx="10" cy="6" r="3" />
-        <path
-          d="M4.5 17c.5-3 2.4-4.5 5.5-4.5s5 1.5 5.5 4.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+    icon: <JamaahIcon className="h-4 w-4 shrink-0" />,
   },
   {
     label: "Kegiatan",
     href: "/admin/kegiatan",
-    icon: (
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        className="h-4 w-4 shrink-0"
-        aria-hidden="true"
-      >
-        <rect x="3" y="4.5" width="14" height="12" rx="1.5" />
-        <path
-          d="M6.5 3v3M13.5 3v3M3 8h14"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+    icon: <CalendarIcon className="h-4 w-4 shrink-0" />,
   },
 ];
 
@@ -107,64 +60,6 @@ const PRESENSI_SUBMENU = [
     href: "/admin/presensi/rekapitulasi",
   },
 ];
-
-function ChevronIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      className={`h-4 w-4 shrink-0 transition-transform duration-300 ${open ? "rotate-180 text-[#65B98A]" : "text-[#78827C]"
-        }`}
-      aria-hidden="true"
-    >
-      <path
-        d="m5.5 7.5 4.5 4.5 4.5-4.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function PresensiIcon() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      className="h-4 w-4 shrink-0"
-      aria-hidden="true"
-    >
-      <path d="M5 3.5h7l3 3v10H5z" strokeLinejoin="round" />
-      <path
-        d="M12 3.5V7h3M7.5 10h5M7.5 13h5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function ProfileIcon() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      className="h-4 w-4"
-      aria-hidden="true"
-    >
-      <circle cx="10" cy="6.5" r="2.75" />
-      <path
-        d="M4.5 17c.55-3.05 2.4-4.75 5.5-4.75s4.95 1.7 5.5 4.75"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 function MenuLinks({
   collapsed = false,
@@ -257,12 +152,18 @@ function MenuLinks({
               : "text-[#A0ABA5] hover:bg-[#262D29] hover:text-white",
           ].join(" ")}
         >
-          <PresensiIcon />
+          <PresensiIcon className="h-4 w-4 shrink-0" />
 
           {!collapsed && (
             <>
               <span className="flex-1 text-left">Presensi</span>
-              <ChevronIcon open={presensiOpen} />
+
+              <ChevronDownIcon
+                className={`h-4 w-4 shrink-0 transition-transform duration-300 ${presensiOpen
+                  ? "rotate-180 text-[#65B98A]"
+                  : "text-[#78827C]"
+                  }`}
+              />
             </>
           )}
         </button>
@@ -395,7 +296,7 @@ function AccountSection({
                     : "bg-[#181C1B] text-[#78827C] group-hover:text-white",
                 ].join(" ")}
               >
-                <ProfileIcon />
+                <ProfileIcon className="h-4 w-4" />
               </span>
 
               <span>Profil</span>
@@ -447,7 +348,12 @@ function AccountSection({
               </p>
             </div>
 
-            <ChevronIcon open={accountOpen} />
+            <ChevronDownIcon
+              className={`h-4 w-4 shrink-0 transition-transform duration-300 ${accountOpen
+                ? "rotate-180 text-[#65B98A]"
+                : "text-[#78827C]"
+                }`}
+            />
           </>
         )}
       </button>
@@ -500,20 +406,7 @@ function SidebarContent({
             onClick={onToggleCollapse}
             className="shrink-0 text-[#8E9892] hover:bg-[#262D29] hover:text-white"
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path
-                d="M12.5 4.5 7 10l5.5 5.5M7.5 10h9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ChevronLeftIcon className="h-4 w-4" />
           </IconButton>
         )}
       </div>
@@ -637,19 +530,7 @@ export default function AdminSidebar() {
             onClick={() => setIsOpen(true)}
             className="text-white hover:bg-[#262D29]"
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              className="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path
-                d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"
-                strokeLinecap="round"
-              />
-            </svg>
+            <MenuIcon className="h-5 w-5" />
           </IconButton>
 
           <BrandLogo size="sm" variant="dark" />
@@ -660,7 +541,7 @@ export default function AdminSidebar() {
       <aside
         aria-label="Sidebar administrator"
         className={[
-          "sticky top-0 hidden h-screen shrink-0 overflow-visible border-r border-[#262D29] bg-[#181C1B] md:block",
+          "sticky top-0 z-30 hidden h-screen shrink-0 overflow-visible border-r border-[#262D29] bg-[#181C1B] md:block",
           "transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           isPinnedOpen ? "w-60" : "w-14",
         ].join(" ")}
@@ -680,10 +561,10 @@ export default function AdminSidebar() {
             "top-0 h-full overflow-visible",
             "transition-[width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             isPinnedOpen
-              ? "relative w-60"
+              ? "relative z-30 w-60"
               : isHovered
                 ? "absolute left-0 z-50 w-60 shadow-[12px_0_32px_rgba(0,0,0,0.28)]"
-                : "absolute left-0 w-14",
+                : "absolute left-0 z-30 w-14",
           ].join(" ")}
         >
           <SidebarContent
@@ -721,19 +602,7 @@ export default function AdminSidebar() {
                 onClick={closeMobileMenu}
                 className="text-[#8E9892] hover:bg-[#262D29] hover:text-white"
               >
-                <svg
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m5 5 10 10M15 5 5 15"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <CloseIcon className="h-4 w-4" />
               </IconButton>
             </div>
 

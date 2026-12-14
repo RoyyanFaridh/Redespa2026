@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,14 +11,17 @@ import {
 
 import type { Kegiatan } from "../../backend/kegiatan/types";
 
-import { DeleteIcon, EditIcon } from "../mudamudi/icons";
-
 import {
   CalendarIcon,
   ClockIcon,
+  LocationIcon,
+  EditIcon,
+  DeleteIcon,
+} from "../common/icons";
+
+import {
   EmptyState,
   IconButton,
-  LocationIcon,
   ScanButton,
   StatusBadge,
 } from "./shared";

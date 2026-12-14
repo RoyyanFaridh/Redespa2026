@@ -1,7 +1,14 @@
 "use client";
 
 import React, { type RefObject } from "react";
-import { UploadIcon } from "../icons";
+import {
+  UploadIcon,
+  CheckIcon,
+  InfoIcon,
+  TableIcon,
+  SearchIcon,
+  AlertTriangleIcon,
+} from "../../common";
 
 export interface ImportUploadStepProps {
   file: File | null;
@@ -24,7 +31,7 @@ export function ImportUploadStep({
 }: ImportUploadStepProps) {
   return (
     <div className="space-y-3 sm:space-y-4">
-      {/* Mobile view */}
+      {/* Mobile */}
       <div className="space-y-2 md:hidden">
         <button
           type="button"
@@ -34,20 +41,7 @@ export function ImportUploadStep({
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5EAE6] bg-white text-[#287A50]">
             {file ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-5 w-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="m5 12 4 4L19 6"
-                />
-              </svg>
+              <CheckIcon className="h-5 w-5" />
             ) : (
               <UploadIcon className="h-5 w-5" />
             )}
@@ -78,27 +72,12 @@ export function ImportUploadStep({
             type="button"
             onClick={onToggleMobileHelp}
             aria-expanded={showMobileHelp}
-            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[9px] font-medium transition ${
-              showMobileHelp
+            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[9px] font-medium transition ${showMobileHelp
                 ? "border-[#65B98A] bg-[#E6F2EA] text-[#206440]"
                 : "border-[#E5EAE6] bg-white text-[#78827C] hover:bg-[#F0F4F1]"
-            }`}
+              }`}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="h-3.5 w-3.5"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9.6 9a2.4 2.4 0 1 1 4.2 1.6c-1.1 1-1.8 1.3-1.8 2.9M12 17h.01"
-              />
-            </svg>
+            <InfoIcon className="h-3.5 w-3.5" />
             {showMobileHelp ? "Tutup panduan" : "Panduan"}
           </button>
         </div>
@@ -116,7 +95,9 @@ export function ImportUploadStep({
                   Kelompok, Nama Lengkap, Jenis Kelamin, Kelas.
                 </p>
                 <p>
-                  <span className="font-semibold text-[#287A50]">Opsional:</span>{" "}
+                  <span className="font-semibold text-[#287A50]">
+                    Opsional:
+                  </span>{" "}
                   Tempat, Tahun Lahir, No HP, Pekerjaan.
                 </p>
                 <p className="text-[#9AA39D]">
@@ -147,27 +128,13 @@ export function ImportUploadStep({
         className="hidden"
       />
 
-      {/* Desktop view */}
+      {/* Desktop */}
       <div className="hidden items-stretch gap-5 md:grid md:grid-cols-[2fr_3fr] lg:gap-6">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex-1 rounded-xl border border-[#E5EAE6] bg-[#F8FAF8] p-3 sm:p-4">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EA] text-[#287A50]">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-4 w-4"
-                >
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 10h18M9 4v16"
-                  />
-                </svg>
+                <TableIcon className="h-4 w-4" />
               </div>
 
               <p className="text-[11px] font-semibold text-[#202824]">
@@ -184,7 +151,9 @@ export function ImportUploadStep({
               </div>
 
               <div>
-                <p className="font-semibold text-[#287A50]">Kolom opsional</p>
+                <p className="font-semibold text-[#287A50]">
+                  Kolom opsional
+                </p>
                 <p className="mt-0.5 text-[#78827C]">
                   Tempat, Tahun Lahir, No HP, Pekerjaan.
                 </p>
@@ -200,21 +169,7 @@ export function ImportUploadStep({
           <div className="flex-1 rounded-xl border border-[#E5EAE6] bg-white p-3 sm:p-4">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EA] text-[#287A50]">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-4 w-4"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m16 16 4 4"
-                  />
-                </svg>
+                <SearchIcon className="h-4 w-4" />
               </div>
 
               <p className="text-[11px] font-semibold text-[#202824]">
@@ -224,8 +179,8 @@ export function ImportUploadStep({
 
             <p className="mt-2 pl-10 text-[10px] leading-4 text-[#78827C]">
               Data yang sudah terdaftar atau terdeteksi duplikat tidak akan
-              ditambahkan kembali. Proses ini hanya menambahkan data baru, bukan
-              memperbarui data lama.
+              ditambahkan kembali. Proses ini hanya menambahkan data baru,
+              bukan memperbarui data lama.
             </p>
           </div>
         </div>
@@ -244,24 +199,11 @@ export function ImportUploadStep({
             type="button"
             disabled={loading}
             onClick={onFileSelectClick}
-            className="mt-4 flex min-h-[190px] w-full flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#C9D8CE] bg-[#F8FAF8] px-5 py-5 text-center transition hover:border-[#65B98A] hover:bg-[#E6F2EA]/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="mt-4 flex min-h-[190px] w-full flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#C9D8CE] bg-[#F8FAF8] px-5 py-5 text-center transition hover:border-[#65B98A] hover:bg-[#E6F2EA]/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#E5EAE6] bg-white text-[#287A50] shadow-xs">
               {file ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-5 w-5"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m5 12 4 4L19 6"
-                  />
-                </svg>
+                <CheckIcon className="h-5 w-5" />
               ) : (
                 <UploadIcon className="h-5 w-5" />
               )}
@@ -283,33 +225,16 @@ export function ImportUploadStep({
           </button>
 
           <p className="mt-2 text-[9px] leading-4 text-[#9AA39D]">
-            Disarankan menggunakan file hasil Export Data agar susunan kolom tetap
-            sesuai.
+            Disarankan menggunakan file hasil Export Data agar susunan kolom
+            tetap sesuai.
           </p>
         </div>
       </div>
 
+      {/* Attention */}
       <div className="hidden rounded-xl border border-amber-100 bg-amber-50/70 p-3 sm:p-4 md:block">
         <div className="flex items-start gap-2.5">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 3 2.8 19h18.4L12 3Z"
-            />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v4M12 16h.01"
-            />
-          </svg>
+          <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
 
           <div className="min-w-0">
             <p className="text-[11px] font-semibold text-amber-800">
@@ -328,4 +253,3 @@ export function ImportUploadStep({
 }
 
 export default ImportUploadStep;
-
