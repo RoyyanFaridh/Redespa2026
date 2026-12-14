@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRef, useState } from "react";
@@ -8,6 +7,7 @@ import { toPng } from "html-to-image";
 import type { Jamaah } from "../../backend/jamaah/types";
 import { toTitleCase } from "../../backend/mudamudi/format";
 import { Button } from "../common";
+import { CloseIcon } from "../common/icons";
 
 type Props = {
   data: Jamaah;
@@ -23,9 +23,9 @@ export default function JamaahQRModal({ data, onClose }: Props) {
   const [isDownloading, setIsDownloading] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const qrValue = `KMM_PANDAK:MUDA_MUDI:${data.qr_id}`;
+  const qrValue = `KMM_PANDAK:JAMAAH:${data.qr_id}`;
   const displayName = toTitleCase(data.nama || "Jamaah");
-  const displayGroup = data.kelompok || "Jamaah";
+  const displayGroup = data.kelompok || "Belum ada kelompok";
   const displayGender = data.jenis_kelamin || "Tidak diketahui";
 
   async function handleDownload() {
@@ -57,7 +57,7 @@ export default function JamaahQRModal({ data, onClose }: Props) {
           .replace(/\s+/g, "-") || "Jamaah";
 
       const link = document.createElement("a");
-      link.download = `QR-JAMAAH-${safeName}.png`;
+      link.download = `QR-REDESPA-${safeName}.png`;
       link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
@@ -85,7 +85,7 @@ export default function JamaahQRModal({ data, onClose }: Props) {
         <div className="flex shrink-0 items-center justify-between border-b border-[#E7EBE8] px-5 py-4">
           <div>
             <h3 className="text-sm font-semibold text-[#202824]">
-              Kartu QR Presensi
+              Kartu QR Presensi Jamaah
             </h3>
             <p className="mt-1 text-[10px] text-[#89918C]">
               Pratinjau kartu identitas Jamaah
@@ -98,19 +98,7 @@ export default function JamaahQRModal({ data, onClose }: Props) {
             aria-label="Tutup"
             className="rounded-lg p-2 text-[#89918C] transition hover:bg-[#F3F5F3] hover:text-[#202824]"
           >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 
@@ -168,6 +156,7 @@ export default function JamaahQRModal({ data, onClose }: Props) {
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={1.5}
+                        aria-hidden="true"
                       >
                         <path
                           strokeLinecap="round"
@@ -244,6 +233,7 @@ export default function JamaahQRModal({ data, onClose }: Props) {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={1.7}
+                aria-hidden="true"
               >
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 11v5M12 8h.01" />
@@ -254,7 +244,7 @@ export default function JamaahQRModal({ data, onClose }: Props) {
                   Kualitas gambar
                 </p>
                 <p className="mt-1 text-[10px] leading-relaxed text-[#78827B]">
-                  PNG 1278 × 1974 px. Area QR memiliki ruang putih di
+                  PNG 852 × 1316 px. Area QR memiliki ruang putih di
                   sekelilingnya untuk membantu menjaga keterbacaan saat
                   dipindai.
                 </p>

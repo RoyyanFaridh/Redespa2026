@@ -1,8 +1,19 @@
+
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Jamaah } from "../../backend/jamaah/types";
+import {
+  JENIS_KELAMIN_OPTIONS,
+  KELOMPOK_OPTIONS,
+} from "../../backend/jamaah/constants";
 import { exportJamaahExcel } from "../../backend/jamaah/exportExcel";
+import {
+  ModalWrapper,
+  Button,
+  DownloadIcon,
+  CloseIcon,
+} from "../common";
 
 type Props = {
   isOpen: boolean;
@@ -11,97 +22,294 @@ type Props = {
   totalCount: number;
 };
 
+type MultiSelectChipsProps = {
+  options: readonly string[];
+  selected: string[];
+  onToggle: (value: string) => void;
+};
+
+function MultiSelectChips({
+  options,
+  selected,
+  onToggle,
+}: MultiSelectChipsProps) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {options.map((option) => {
+        const isSelected = selected.includes(option);
+
+        return (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => onToggle(option)}
+            className={[
+              "inline-flex min-h-8 items-center justify-center",
+              "rounded-lg border px-2.5 py-1",
+              "text-[11px] font-medium leading-none",
+              "transition-colors duration-150 active:scale-[0.97]",
+              isSelected
+                ? "border-[#287A50] bg-[#E6F2EA] text-[#287A50]"
+                : "border-[#E5EAE6] bg-white text-[#78827C] hover:border-[#B9D8C3] hover:bg-[#F5F9F6]",
+            ].join(" ")}
+          >
+            {option}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function ExportModal({
   isOpen,
   onClose,
   data,
   totalCount,
 }: Props) {
-  const [loading, setLoading] = useState(false);
+  const [selectedJenisKelamin, setSelectedJenisKelamin] = useState<
+    string[]
+  >([]);
 
-  if (!isOpen) return null;
+  const [selectedKelompok, setSelectedKelompok] = useState<string[]>([]);
 
-  async function handleExportExcel() {
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const filteredData = useMemo(() => {
+    return data.filter((item) => {
+      const matchKelompok =
+        selectedKelompok.length === 0 ||
+        selectedKelompok.includes(item.kelompok);
+
+      const matchJenisKelamin =
+        selectedJenisKelamin.length === 0 ||
+        (item.jenis_kelamin != null &&
+          selectedJenisKelamin.includes(item.jenis_kelamin));
+
+      return matchKelompok && matchJenisKelamin;
+    });
+  }, [data, selectedKelompok, selectedJenisKelamin]);
+
+  const activeFilterCount =
+    selectedKelompok.length + selectedJenisKelamin.length;
+
+  function toggleArrayValue(
+    value: string,
+    current: string[],
+    setter: (values: string[]) => void,
+  ) {
+    setter(
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value],
+    );
+
+    setExportError(null);
+  }
+
+  function handleReset() {
+    setSelectedKelompok([]);
+    setSelectedJenisKelamin([]);
+    setExportError(null);
+  }
+
+  async function handleExport(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (isExporting) return;
+
+    setIsExporting(true);
+    setExportError(null);
+
     try {
-      setLoading(true);
-      const blob = await exportJamaahExcel({ data });
+      if (filteredData.length === 0) {
+        setExportError(
+          "Tidak ada data yang sesuai dengan filter pilihan. Silakan ubah filter dan coba kembali.",
+        );
+        return;
+      }
+
+      const blob = await exportJamaahExcel({
+        data: filteredData,
+      });
+
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+
       a.href = url;
       a.download = `Data-Jamaah-REDESPA-${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+
       URL.revokeObjectURL(url);
+
       onClose();
-    } catch (err) {
-      console.error("Gagal ekspor Excel:", err);
-      alert("Terjadi kesalahan saat mengekspor Excel.");
+    } catch (error) {
+      console.error("Gagal mengekspor data Jamaah:", error);
+
+      setExportError(
+        "Ekspor gagal. Silakan coba kembali. Jika masalah berlanjut, periksa konsol aplikasi.",
+      );
     } finally {
-      setLoading(false);
+      setIsExporting(false);
     }
   }
 
+  const sectionTitleClass =
+    "mb-2 text-[11px] font-semibold text-[#202824]";
+
+  const sectionClass =
+    "min-w-0 border-t border-[#E5EAE6] pt-3 first:border-t-0 first:pt-0";
+
+  if (!isOpen) return null;
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Ekspor Data Jamaah"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 backdrop-blur-xs transition-opacity duration-200 motion-reduce:transition-none sm:p-4"
-      onClick={() => !loading && onClose()}
-    >
-      <div
-        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)]"
-        onClick={(e) => e.stopPropagation()}
+    <ModalWrapper onClose={onClose} size="xl">
+      <form
+        onSubmit={handleExport}
+        aria-busy={isExporting}
+        className="flex max-h-[64dvh] min-h-0 w-full flex-col overflow-hidden bg-white"
       >
-        {/* Modal header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-[#E5EAE6] px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3.5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
+              <DownloadIcon className="h-4 w-4" />
             </div>
-            <div>
-              <h3 className="text-xs font-semibold text-[#202824]">Ekspor Data Jamaah</h3>
-              <p className="text-[10px] text-[#78827C]">
-                {data.length} dipilih dari {totalCount} data
+
+            <div className="min-w-0">
+              <h2 className="text-xs font-semibold leading-5 text-[#202824]">
+                Ekspor Data Jamaah
+              </h2>
+
+              <p className="mt-0.5 text-[10px] leading-4 text-[#78827C]">
+                Pilih kriteria data Jamaah yang ingin diekspor.
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            disabled={loading}
-            aria-label="Tutup"
-            className="rounded-lg p-1 text-[#78827C] transition-colors duration-150 hover:bg-[#F0F4F1] hover:text-[#202824] disabled:opacity-40 motion-reduce:transition-none"
-          >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
 
-        {/* Modal body */}
-        <div className="p-4 space-y-2.5 flex-1 overflow-y-auto">
           <button
             type="button"
-            disabled={loading}
-            onClick={handleExportExcel}
-            className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#E5EAE6] bg-white text-left transition-colors duration-150 hover:border-[#287A50]/50 hover:bg-[#F4F9F6] disabled:opacity-50 disabled:cursor-not-allowed motion-reduce:transition-none"
+            onClick={onClose}
+            disabled={isExporting}
+            aria-label="Tutup"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#78827C] transition hover:bg-[#F0F4F1] hover:text-[#202824] disabled:opacity-50"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-[#202824]">File Excel (.xlsx)</div>
-              <div className="text-[10px] text-[#78827C]">Tabel data lengkap jamaah</div>
-            </div>
-            <span className="shrink-0 text-[11px] font-semibold text-[#287A50]">
-              {loading ? "Mengunduh..." : "Unduh"}
-            </span>
+            <CloseIcon className="h-4 w-4" />
           </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-2 lg:gap-x-8">
+            <div className="min-w-0 space-y-4">
+              <section className={sectionClass}>
+                <p className={sectionTitleClass}>Kelompok</p>
+
+                <MultiSelectChips
+                  options={KELOMPOK_OPTIONS}
+                  selected={selectedKelompok}
+                  onToggle={(value) =>
+                    toggleArrayValue(
+                      value,
+                      selectedKelompok,
+                      setSelectedKelompok,
+                    )
+                  }
+                />
+              </section>
+            </div>
+
+            <div className="min-w-0 space-y-4 border-t border-[#E5EAE6] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <section className={sectionClass}>
+                <p className={sectionTitleClass}>Jenis Kelamin</p>
+
+                <MultiSelectChips
+                  options={JENIS_KELAMIN_OPTIONS}
+                  selected={selectedJenisKelamin}
+                  onToggle={(value) =>
+                    toggleArrayValue(
+                      value,
+                      selectedJenisKelamin,
+                      setSelectedJenisKelamin,
+                    )
+                  }
+                />
+              </section>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div className="shrink-0 border-t border-[#E5EAE6] px-4 py-3 sm:px-6">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE9DF] bg-[#F5F9F6] px-3.5 py-2.5">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold text-[#34483A]">
+                Data yang akan diekspor
+              </p>
+
+              <p className="mt-0.5 text-[9px] text-[#78827C]">
+                {activeFilterCount > 0
+                  ? `${activeFilterCount} pilihan filter aktif`
+                  : "Seluruh data Jamaah"}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-baseline gap-1.5">
+              <span className="text-lg font-bold tabular-nums text-[#287A50]">
+                {filteredData.length}
+              </span>
+
+              <span className="text-[10px] text-[#78827C]">
+                dari {totalCount} Jamaah
+              </span>
+            </div>
+          </div>
+
+          {exportError && (
+            <div
+              role="alert"
+              className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[10px] leading-4 text-red-700"
+            >
+              {exportError}
+            </div>
+          )}
+        </div>
+
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#E5EAE6] bg-[#F5F7F5] px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={isExporting || activeFilterCount === 0}
+            className="min-h-9 rounded-lg px-2 text-[11px] font-medium text-[#78827C] underline underline-offset-2 transition hover:text-[#202824] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Reset filter
+          </button>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={onClose}
+              disabled={isExporting}
+            >
+              Batal
+            </Button>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={isExporting || filteredData.length === 0}
+              leftIcon={<DownloadIcon className="h-3.5 w-3.5" />}
+            >
+              {isExporting ? "Mengunduh..." : "Unduh Excel"}
+            </Button>
+          </div>
+        </footer>
+      </form>
+    </ModalWrapper>
   );
 }

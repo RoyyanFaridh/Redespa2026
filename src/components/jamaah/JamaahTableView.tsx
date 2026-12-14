@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -19,6 +20,8 @@ type Props = {
 };
 
 type PerPageOption = 10 | 25 | 50;
+
+const PER_PAGE_OPTIONS: PerPageOption[] = [10, 25, 50];
 
 export default function JamaahTableView({
   data,
@@ -59,6 +62,9 @@ export default function JamaahTableView({
   const endIndex = startIndex + itemsPerPage;
   const paginatedData = data.slice(startIndex, endIndex);
 
+  const displayStart = data.length === 0 ? 0 : startIndex + 1;
+  const displayEnd = Math.min(endIndex, data.length);
+
   function goToPage(page: number) {
     if (page < 1 || page > totalPages) return;
 
@@ -97,8 +103,10 @@ export default function JamaahTableView({
           currentPage={currentPage}
           totalPages={totalPages}
           itemsPerPage={itemsPerPage}
-          perPageOptions={[10, 25, 50] as const}
-          onItemsPerPageChange={(v) => setItemsPerPage(v as PerPageOption)}
+          perPageOptions={PER_PAGE_OPTIONS}
+          onItemsPerPageChange={(value) =>
+            setItemsPerPage(value as PerPageOption)
+          }
           onGoToPage={goToPage}
         />
       )}

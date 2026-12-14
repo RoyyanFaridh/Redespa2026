@@ -6,7 +6,16 @@ import {
   JENIS_KELAMIN_OPTIONS,
   KELOMPOK_OPTIONS,
 } from "../../backend/jamaah/constants";
-import { ModalWrapper, Button, FormInput, FormSelect } from "../common";
+import {
+  ModalWrapper,
+  Button,
+  FormInput,
+  FormSelect,
+  PlusIcon,
+  EditIcon,
+  CloseIcon,
+  AlertCircleIcon,
+} from "../common";
 
 type Props = {
   mode: "add" | "edit";
@@ -55,171 +64,172 @@ export default function JamaahFormModal({
 
   return (
     <ModalWrapper onClose={onClose} size="lg">
-      <div className="flex flex-col">
-        {/* Header Modal */}
-        <div className="border-b border-[#E5EAE6] px-4 py-3 sm:px-5 sm:py-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
-                />
-              </svg>
+      <form
+        key={`${mode}-${initialData?.id ?? "new"}`}
+        onSubmit={onSubmit}
+        className="flex max-h-[calc(100dvh-1rem)] min-h-0 w-full flex-col overflow-hidden bg-white"
+      >
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${mode === "add"
+                  ? "bg-[#E6F2EA] text-[#287A50]"
+                  : "bg-blue-50 text-blue-700"
+                }`}
+            >
+              {mode === "add" ? (
+                <PlusIcon className="h-4 w-4" />
+              ) : (
+                <EditIcon className="h-4 w-4" />
+              )}
             </div>
 
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-[#202824]">
-                {mode === "add" ? "Tambah Jamaah" : "Edit Jamaah"}
+              <h2 className="truncate text-[11px] font-semibold leading-5 text-[#202824]">
+                {mode === "add"
+                  ? "Tambah Data Jamaah"
+                  : "Edit Data Jamaah"}
               </h2>
-              <p className="text-[10px] text-[#78827C]">
+
+              <p className="mt-0.5 text-[9px] leading-4 text-[#78827C]">
                 {mode === "add"
                   ? "Tambahkan data Jamaah baru ke database sistem."
                   : "Perbarui informasi data Jamaah terpilih."}
               </p>
             </div>
           </div>
-        </div>
 
-        {/* Form Body */}
-        <form onSubmit={onSubmit} className="p-4 sm:p-5">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#78827C] transition hover:bg-[#F0F4F1] hover:text-[#202824]"
+          >
+            <CloseIcon className="h-4 w-4" />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3.5 sm:space-y-4 sm:px-5 sm:py-5">
           {error && (
-            <div className="mb-3.5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50/70 p-2.5 text-xs text-red-700">
-              <svg
-                className="h-4 w-4 shrink-0 text-red-500"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                  clipRule="evenodd"
-                />
-              </svg>
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5"
+            >
+              <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
 
-              <span className="text-[11px]">{error}</span>
+              <p className="text-[10px] leading-4 text-red-600">
+                {error}
+              </p>
             </div>
           )}
 
-          <div className="space-y-3">
-            {/* Nama Lengkap */}
-            <FormInput
-              id="nama"
-              name="nama"
-              type="text"
-              label="Nama Lengkap *"
+          <FormInput
+            id="nama"
+            name="nama"
+            type="text"
+            label="Nama Lengkap *"
+            required
+            placeholder="Masukkan nama lengkap"
+            defaultValue={initialData?.nama ?? ""}
+            error={fieldErrors.nama}
+          />
+
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+            <FormSelect
+              id="kelompok"
+              name="kelompok"
+              label="Kelompok *"
               required
-              defaultValue={initialData?.nama ?? ""}
-              placeholder="Contoh: Syaiful Ashari"
-              error={fieldErrors.nama}
+              value={kelompok}
+              onChange={(e) => setKelompok(e.target.value)}
+              options={kelompokOptions}
+              placeholder="Pilih kelompok"
+              error={fieldErrors.kelompok}
             />
 
-            {/* Kelompok & Jenis Kelamin */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormSelect
-                id="kelompok"
-                name="kelompok"
-                label="Kelompok *"
-                value={kelompok}
-                required
-                onChange={(e) => setKelompok(e.target.value)}
-                options={kelompokOptions}
-                placeholder="Pilih kelompok"
-                error={fieldErrors.kelompok}
-              />
+            <FormSelect
+              id="jenis_kelamin"
+              name="jenis_kelamin"
+              label="Jenis Kelamin *"
+              required
+              value={jenisKelamin}
+              onChange={(e) => setJenisKelamin(e.target.value)}
+              options={jenisKelaminOptions}
+              placeholder="Pilih jenis kelamin"
+              error={fieldErrors.jenis_kelamin}
+            />
+          </div>
 
-              <FormSelect
-                id="jenis_kelamin"
-                name="jenis_kelamin"
-                label="Jenis Kelamin *"
-                value={jenisKelamin}
-                required
-                onChange={(e) => setJenisKelamin(e.target.value)}
-                options={jenisKelaminOptions}
-                placeholder="Pilih jenis kelamin"
-                error={fieldErrors.jenis_kelamin}
-              />
-            </div>
-
-            {/* Tempat & Tahun Lahir */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormInput
-                id="tempat_lahir"
-                name="tempat_lahir"
-                type="text"
-                label="Tempat Lahir (Opsional)"
-                defaultValue={initialData?.tempat_lahir ?? ""}
-                placeholder="Contoh: Bantul"
-                error={fieldErrors.tempat_lahir}
-              />
-
-              <FormInput
-                id="tahun_lahir"
-                name="tahun_lahir"
-                type="number"
-                min="1900"
-                max={currentYear}
-                label="Tahun Lahir (Opsional)"
-                defaultValue={initialData?.tahun_lahir ?? ""}
-                placeholder="Contoh: 1995"
-                error={fieldErrors.tahun_lahir}
-              />
-            </div>
-
-            {/* Pekerjaan */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <FormInput
-              id="pekerjaan"
-              name="pekerjaan"
+              id="tempat_lahir"
+              name="tempat_lahir"
               type="text"
-              label="Pekerjaan (Opsional)"
-              defaultValue={initialData?.pekerjaan ?? ""}
-              placeholder="Contoh: Wiraswasta / Karyawan"
-              error={fieldErrors.pekerjaan}
+              label="Tempat Lahir"
+              placeholder="Tempat lahir"
+              defaultValue={initialData?.tempat_lahir ?? ""}
+              error={fieldErrors.tempat_lahir}
             />
 
-            {/* Nomor HP */}
             <FormInput
-              id="no_hp"
-              name="no_hp"
-              type="tel"
-              label="No. HP (Opsional)"
-              defaultValue={initialData?.no_hp ?? ""}
-              placeholder="Contoh: 081234567890"
-              error={fieldErrors.no_hp}
+              id="tahun_lahir"
+              name="tahun_lahir"
+              type="number"
+              min="1900"
+              max={currentYear}
+              step="1"
+              label="Tahun Lahir"
+              placeholder={String(currentYear - 20)}
+              defaultValue={
+                initialData?.tahun_lahir != null
+                  ? String(initialData.tahun_lahir)
+                  : ""
+              }
+              error={fieldErrors.tahun_lahir}
             />
           </div>
 
-          {/* Action Buttons */}
-          <div className="mt-5 flex justify-end gap-2 border-t border-[#E5EAE6] pt-3.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onClose}
-              className="text-xs"
-            >
-              Batal
-            </Button>
+          <FormInput
+            id="pekerjaan"
+            name="pekerjaan"
+            type="text"
+            label="Pekerjaan"
+            placeholder="Masukkan pekerjaan"
+            defaultValue={initialData?.pekerjaan ?? ""}
+            error={fieldErrors.pekerjaan}
+          />
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              className="bg-[#287A50] text-xs hover:bg-[#1E5E3D]"
-            >
-              {mode === "add" ? "Simpan Jamaah" : "Perbarui Jamaah"}
-            </Button>
-          </div>
-        </form>
-      </div>
+          <FormInput
+            id="no_hp"
+            name="no_hp"
+            type="tel"
+            inputMode="numeric"
+            label="No. HP"
+            placeholder="Masukkan nomor HP"
+            defaultValue={initialData?.no_hp ?? ""}
+            error={fieldErrors.no_hp}
+          />
+        </div>
+
+        <footer className="flex shrink-0 gap-2 border-t border-[#E5EAE6] bg-[#F5F7F5] px-4 py-3 sm:justify-end sm:px-5">
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={onClose}
+          >
+            Batal
+          </Button>
+
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+          >
+            {mode === "add" ? "Simpan Jamaah" : "Simpan Perubahan"}
+          </Button>
+        </footer>
+      </form>
     </ModalWrapper>
   );
 }

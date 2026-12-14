@@ -1,9 +1,24 @@
+
 "use client";
 
-import { useState } from "react";
-import { parseJamaahExcel, type ImportRow } from "../../backend/jamaah/importExcel";
+import { useRef, useState } from "react";
+import type { ChangeEvent } from "react";
+
+import {
+  parseJamaahExcel,
+  type ImportRow,
+} from "../../backend/jamaah/importExcel";
 import { importJamaah } from "../../backend/jamaah/actions";
-import { Button } from "../common";
+
+import {
+  ModalWrapper,
+  Button,
+  IconButton,
+  UploadIcon,
+  CloseIcon,
+  AlertCircleIcon,
+  CheckIcon,
+} from "../common";
 
 type Props = {
   isOpen: boolean;
@@ -11,241 +26,422 @@ type Props = {
   onSuccess: () => void;
 };
 
-export default function ImportModal({ isOpen, onClose, onSuccess }: Props) {
+export default function ImportModal({
+  isOpen,
+  onClose,
+  onSuccess,
+}: Props) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const [file, setFile] = useState<File | null>(null);
-  const [parsing, setParsing] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [previewRows, setPreviewRows] = useState<ImportRow[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [step, setStep] = useState<"upload" | "preview">("upload");
   const [mode, setMode] = useState<"insert_only" | "upsert">("insert_only");
+  const [importCompleted, setImportCompleted] = useState(false);
+  const [importSummary, setImportSummary] = useState("");
 
-  if (!isOpen) return null;
+  function resetFile() {
+    if (loading) return;
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const selected = e.target.files?.[0];
-    if (!selected) return;
-
-    setFile(selected);
-    setParsing(true);
+    setFile(null);
+    setPreviewRows([]);
     setErrors([]);
+    setError("");
+    setStep("upload");
+    setMode("insert_only");
+    setImportCompleted(false);
+    setImportSummary("");
 
-    try {
-      const buffer = await selected.arrayBuffer();
-      const res = await parseJamaahExcel(buffer);
-      if (res.errors && res.errors.length > 0) {
-        setErrors(res.errors.map((err) => `Baris ${err.rowNumber}: ${err.message}`));
-        setPreviewRows([]);
-      } else {
-        setPreviewRows(res.data);
-      }
-    } catch (err) {
-      console.error("Gagal parsing Excel:", err);
-      setErrors(["Gagal membaca file Excel. Pastikan file valid."]);
-    } finally {
-      setParsing(false);
-    }
-  }
-
-  async function handleImport() {
-    if (previewRows.length === 0) return;
-    setUploading(true);
-    try {
-      const res = await importJamaah(previewRows, mode);
-      if (!res.success) {
-        alert(res.errors?.join(", ") || "Gagal mengimpor data.");
-      } else {
-        handleClose();
-        onSuccess();
-      }
-    } catch (err) {
-      console.error("Gagal mengimpor data:", err);
-      alert("Terjadi kesalahan saat menyimpan data ke database.");
-    } finally {
-      setUploading(false);
+    if (inputRef.current) {
+      inputRef.current.value = "";
     }
   }
 
   function handleClose() {
-    setFile(null);
-    setPreviewRows([]);
-    setErrors([]);
+    if (loading) return;
+
+    resetFile();
     onClose();
   }
 
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    if (loading) return;
+
+    const selectedFile = e.target.files?.[0] ?? null;
+
+    setError("");
+    setPreviewRows([]);
+    setErrors([]);
+    setStep("upload");
+    setImportCompleted(false);
+    setImportSummary("");
+
+    if (!selectedFile) {
+      setFile(null);
+      return;
+    }
+
+    if (!selectedFile.name.toLowerCase().endsWith(".xlsx")) {
+      setFile(null);
+      setError("File harus berformat .xlsx.");
+      e.target.value = "";
+      return;
+    }
+
+    setFile(selectedFile);
+  }
+
+  async function handlePreview() {
+    if (loading) return;
+
+    if (!file) {
+      setError("Pilih file Excel terlebih dahulu.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setPreviewRows([]);
+    setErrors([]);
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const result = await parseJamaahExcel(buffer);
+
+      if (result.errors && result.errors.length > 0) {
+        setErrors(
+          result.errors.map(
+            (item) => `Baris ${item.rowNumber}: ${item.message}`,
+          ),
+        );
+        setStep("preview");
+        return;
+      }
+
+      setPreviewRows(result.data);
+      setStep("preview");
+
+      if (result.data.length === 0) {
+        setError("Tidak ditemukan data yang dapat diimpor dari file.");
+      }
+    } catch (err) {
+      console.error("Gagal memeriksa file Jamaah:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Gagal membaca file Excel. Pastikan format file valid.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleImport() {
+    if (loading) return;
+
+    if (previewRows.length === 0) {
+      setError("Tidak ada data yang dapat diimpor.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const result = await importJamaah(previewRows, mode);
+
+      if (!result.success) {
+        setError(
+          result.errors?.join("\n") || "Gagal mengimpor data Jamaah.",
+        );
+        return;
+      }
+
+      setImportSummary(
+        `${result.errors?.length ? result.errors.join("\n") : `Berhasil mengimpor ${previewRows.length} data Jamaah.`}`,
+      );
+
+      setImportCompleted(true);
+      onSuccess();
+      handleClose();
+    } catch (err) {
+      console.error("Gagal mengimpor data Jamaah:", err);
+
+      setError(
+        err instanceof Error
+          ? `Terjadi kesalahan saat impor: ${err.message}`
+          : "Terjadi kesalahan saat menyimpan data ke database.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!isOpen) return null;
+
+  const canImport =
+    previewRows.length > 0 && !loading && !importCompleted;
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Impor Data Jamaah"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 backdrop-blur-xs transition-opacity duration-200 motion-reduce:transition-none sm:p-4"
-      onClick={() => !uploading && handleClose()}
+    <ModalWrapper
+      size="xl"
+      onClose={loading ? () => { } : handleClose}
     >
-      <div
-        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E5EAE6] bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-[#E5EAE6] px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
+      <div className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden bg-white">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5EAE6] px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5EAE6] bg-[#E6F2EA] text-[#287A50] sm:h-9 sm:w-9">
+              <UploadIcon className="h-4 w-4" />
             </div>
-            <div>
-              <h3 className="text-xs font-semibold text-[#202824]">Impor Data Jamaah Excel</h3>
-              <p className="text-[10px] text-[#78827C]">
-                Unggah file Excel .xlsx dengan template data jamaah
+
+            <div className="min-w-0">
+              <h2 className="text-xs font-semibold tracking-tight text-[#202824]">
+                Import Data Jamaah
+              </h2>
+
+              <p className="mt-0.5 text-[10px] leading-4 text-[#78827C]">
+                Tambahkan data Jamaah dari file Excel
               </p>
             </div>
           </div>
-          <button
+
+          <IconButton
+            label="Tutup"
+            variant="ghost"
+            size="md"
             onClick={handleClose}
-            disabled={uploading}
-            aria-label="Tutup"
-            className="rounded-lg p-1 text-[#78827C] transition-colors duration-150 hover:bg-[#F0F4F1] hover:text-[#202824] disabled:opacity-40 motion-reduce:transition-none"
+            disabled={loading}
           >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+            <CloseIcon className="h-4 w-4" />
+          </IconButton>
+        </header>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
-          {/* File upload drag-drop visual area */}
-          <div className="relative rounded-xl border-2 border-dashed border-[#E5EAE6] bg-[#F5F7F5]/50 p-5 text-center transition-colors hover:border-[#287A50]/40 hover:bg-[#F4F9F6]">
-            <input
-              type="file"
-              accept=".xlsx"
-              onChange={handleFileChange}
-              disabled={parsing || uploading}
-              className="absolute inset-0 h-full w-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-            />
-            <div className="flex flex-col items-center pointer-events-none">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50] mb-2">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <p className="text-xs font-semibold text-[#202824]">
-                {file ? file.name : "Klik atau seret file Excel ke sini"}
-              </p>
-              <p className="mt-0.5 text-[10px] text-[#78827C]">
-                Hanya format .xlsx yang didukung
-              </p>
-            </div>
-          </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-6 sm:py-5">
+          {error && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 sm:mb-4 sm:px-3.5 sm:py-3"
+            >
+              <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
 
-          {/* Parsing status */}
-          {parsing && (
-            <div className="flex items-center justify-center gap-2 py-2 text-xs text-[#287A50]">
-              <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>
-              <span>Membaca dan memvalidasi file Excel...</span>
+              <p className="whitespace-pre-line text-[10px] leading-4 text-red-600">
+                {error}
+              </p>
             </div>
           )}
 
-          {/* Errors list */}
-          {errors.length > 0 && (
-            <div className="rounded-xl border border-red-200 bg-red-50/70 p-3 text-[11px] text-red-700">
-              <div className="flex items-center gap-1.5 font-semibold mb-1">
-                <span>Ditemukan kesalahan:</span>
-              </div>
-              <ul className="list-disc list-inside space-y-0.5 text-[10px]">
-                {errors.map((err, i) => (
-                  <li key={i}>{err}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {importSummary && (
+            <div className="mb-3 rounded-xl border border-[#65B98A]/30 bg-[#E6F2EA] px-3 py-3 sm:mb-4 sm:px-4">
+              <div className="flex items-start gap-2">
+                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#287A50]" />
 
-          {/* Preview & mode selector */}
-          {previewRows.length > 0 && (
-            <div className="space-y-3">
-              <div className="rounded-xl border border-[#287A50]/20 bg-[#E6F2EA]/60 p-2.5 text-xs text-[#287A50] font-semibold flex items-center gap-2">
-                <svg className="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-                <span>Terbaca {previewRows.length} baris data valid siap diimpor</span>
-              </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold text-[#206440]">
+                    Ringkasan Hasil Impor
+                  </p>
 
-              {/* Mode options */}
-              <div>
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-[#78827C] block mb-1.5">
-                  Mode Penyimpanan
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <label
-                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
-                      mode === "insert_only"
-                        ? "border-[#287A50] bg-[#E6F2EA]/30 text-[#202824]"
-                        : "border-[#E5EAE6] bg-white text-[#78827C] hover:bg-[#F5F7F5]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="importMode"
-                      className="mt-0.5 text-[#287A50] focus:ring-[#287A50]"
-                      checked={mode === "insert_only"}
-                      onChange={() => setMode("insert_only")}
-                    />
-                    <div>
-                      <div className="font-semibold text-xs text-[#202824]">Hanya Data Baru</div>
-                      <div className="text-[10px] text-[#78827C]">Lewati data yang sudah ada di database</div>
-                    </div>
-                  </label>
-
-                  <label
-                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
-                      mode === "upsert"
-                        ? "border-[#287A50] bg-[#E6F2EA]/30 text-[#202824]"
-                        : "border-[#E5EAE6] bg-white text-[#78827C] hover:bg-[#F5F7F5]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="importMode"
-                      className="mt-0.5 text-[#287A50] focus:ring-[#287A50]"
-                      checked={mode === "upsert"}
-                      onChange={() => setMode("upsert")}
-                    />
-                    <div>
-                      <div className="font-semibold text-xs text-[#202824]">Perbarui / Tambah</div>
-                      <div className="text-[10px] text-[#78827C]">Update data yang sama, tambahkan yang baru</div>
-                    </div>
-                  </label>
+                  <p className="mt-1 whitespace-pre-line text-[9px] leading-4 text-[#206440]">
+                    {importSummary}
+                  </p>
                 </div>
               </div>
             </div>
           )}
+
+          {step === "upload" && (
+            <div className="space-y-3">
+              <div className="relative rounded-xl border-2 border-dashed border-[#E5EAE6] bg-[#F5F7F5]/50 p-5 text-center transition-colors hover:border-[#287A50]/40 hover:bg-[#F4F9F6]">
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept=".xlsx"
+                  onChange={handleFileChange}
+                  disabled={loading}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                />
+
+                <div className="pointer-events-none flex flex-col items-center">
+                  <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F2EA] text-[#287A50]">
+                    <UploadIcon className="h-5 w-5" />
+                  </div>
+
+                  <p className="text-xs font-semibold text-[#202824]">
+                    {file
+                      ? file.name
+                      : "Klik atau seret file Excel ke sini"}
+                  </p>
+
+                  <p className="mt-0.5 text-[10px] text-[#78827C]">
+                    Hanya format .xlsx yang didukung
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E5EAE6] bg-white px-3.5 py-3">
+                <p className="text-[10px] font-semibold text-[#202824]">
+                  Petunjuk Impor
+                </p>
+
+                <ul className="mt-1.5 space-y-1 text-[9px] leading-4 text-[#78827C]">
+                  <li>• Gunakan template Excel data Jamaah.</li>
+                  <li>• Pastikan nama kolom sesuai dengan template.</li>
+                  <li>• Periksa kembali isi file sebelum melakukan impor.</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {step === "preview" && (
+            <div className="space-y-3">
+              {previewRows.length > 0 && errors.length === 0 && (
+                <div className="flex items-start gap-2 rounded-xl border border-[#287A50]/20 bg-[#E6F2EA]/60 p-3 text-[#287A50]">
+                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+
+                  <div>
+                    <p className="text-[11px] font-semibold">
+                      File berhasil divalidasi
+                    </p>
+
+                    <p className="mt-0.5 text-[10px] leading-4">
+                      {previewRows.length} baris data valid siap diimpor.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {errors.length > 0 && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-3">
+                  <div className="mb-2 flex items-center gap-2">
+                    <AlertCircleIcon className="h-4 w-4 shrink-0 text-red-500" />
+
+                    <p className="text-[10px] font-semibold text-red-700">
+                      Ditemukan kesalahan pada file
+                    </p>
+                  </div>
+
+                  <ul className="max-h-40 space-y-1 overflow-y-auto text-[10px] leading-4 text-red-600">
+                    {errors.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {previewRows.length > 0 && errors.length === 0 && (
+                <section>
+                  <p className="mb-2 text-[11px] font-semibold text-[#202824]">
+                    Mode Penyimpanan
+                  </p>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <label
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition-colors ${mode === "insert_only"
+                          ? "border-[#287A50] bg-[#E6F2EA]/30 text-[#202824]"
+                          : "border-[#E5EAE6] bg-white text-[#78827C] hover:bg-[#F5F7F5]"
+                        }`}
+                    >
+                      <input
+                        type="radio"
+                        name="importMode"
+                        className="mt-0.5 accent-[#287A50]"
+                        checked={mode === "insert_only"}
+                        onChange={() => setMode("insert_only")}
+                        disabled={loading}
+                      />
+
+                      <div>
+                        <p className="text-xs font-semibold text-[#202824]">
+                          Hanya Data Baru
+                        </p>
+
+                        <p className="mt-0.5 text-[10px] leading-4 text-[#78827C]">
+                          Lewati data yang sudah ada di database.
+                        </p>
+                      </div>
+                    </label>
+
+                    <label
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition-colors ${mode === "upsert"
+                          ? "border-[#287A50] bg-[#E6F2EA]/30 text-[#202824]"
+                          : "border-[#E5EAE6] bg-white text-[#78827C] hover:bg-[#F5F7F5]"
+                        }`}
+                    >
+                      <input
+                        type="radio"
+                        name="importMode"
+                        className="mt-0.5 accent-[#287A50]"
+                        checked={mode === "upsert"}
+                        onChange={() => setMode("upsert")}
+                        disabled={loading}
+                      />
+
+                      <div>
+                        <p className="text-xs font-semibold text-[#202824]">
+                          Perbarui / Tambah
+                        </p>
+
+                        <p className="mt-0.5 text-[10px] leading-4 text-[#78827C]">
+                          Perbarui data yang sudah ada dan tambahkan data baru.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Modal footer */}
-        <div className="border-t border-[#E5EAE6] bg-[#F5F7F5] px-4 py-2.5 sm:px-5 flex justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={uploading}
-            onClick={handleClose}
-            className="text-xs"
-          >
-            Batal
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={previewRows.length === 0 || uploading}
-            onClick={handleImport}
-            isLoading={uploading}
-            className="bg-[#287A50] text-xs hover:bg-[#1E5E3D]"
-          >
-            {uploading ? "Mengimpor..." : `Simpan ${previewRows.length} Data`}
-          </Button>
-        </div>
+        <footer className="relative z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-[#E5EAE6] bg-[#F5F7F5] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3.5">
+          <p className="text-[9px] leading-4 text-[#78827C]">
+            {step === "preview"
+              ? `${previewRows.length} data siap diimpor`
+              : "Periksa file sebelum menjalankan impor."}
+          </p>
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={step === "preview" ? resetFile : handleClose}
+              disabled={loading}
+            >
+              {step === "preview" ? "Ganti File" : "Batal"}
+            </Button>
+
+            {step === "upload" ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handlePreview}
+                disabled={!file || loading}
+                isLoading={loading}
+              >
+                {loading ? "Memeriksa..." : "Periksa Data"}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handleImport}
+                disabled={!canImport}
+                isLoading={loading}
+              >
+                {loading
+                  ? "Mengimpor..."
+                  : `Simpan ${previewRows.length} Data`}
+              </Button>
+            )}
+          </div>
+        </footer>
       </div>
-    </div>
+    </ModalWrapper>
   );
 }
